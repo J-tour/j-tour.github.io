@@ -155,7 +155,7 @@ test("support list add/remove, currency display and mock checkout work through e
 
 test("artist credential submission stores only in-memory data and escapes HTML", () => {
   const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
-  const element = (selector) => context.__elements.get(selector);
+  const element = (selector) => context.__getElement(selector);
   element("#cred-name").value = "<script>alert(1)</script>";
   element("#cred-authority").value = "測試核發機關";
   element("#cred-expiry").value = "2027-02-01";
