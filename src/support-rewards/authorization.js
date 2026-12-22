@@ -22,6 +22,16 @@ export function hasPermission(actor, permission, resource = {}) {
   }
   return false;
 }
+export function canApproveRefund(actor, refund) {
+  if (!refund || !refund.requestedBy || !actor?.userId || refund.requestedBy === actor.userId) return false;
+  return hasPermission(actor, "finance.refunds.approve", refund);
+}
+export function assertRefundApprovalPermission(actor, refund) {
+  if (!canApproveRefund(actor, refund)) {
+    throw Object.assign(new Error("Refund approval requires a different authorized reviewer"), { code:"FORBIDDEN", status:403 });
+  }
+  return true;
+}
 export function assertPermission(actor, permission, resource = {}) {
   if (!hasPermission(actor, permission, resource)) throw Object.assign(new Error("Forbidden"), { code:"FORBIDDEN", status:403 });
   return true;
