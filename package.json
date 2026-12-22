@@ -11,5 +11,5 @@
   },
   "repository": { "type": "git", "url": "https://github.com/J-tour/j-tour.github.io.git" },
   "type": "module",
-  "engines": { "node": ">=22" }
+  "engines": { "node": "22.x" }
 }
