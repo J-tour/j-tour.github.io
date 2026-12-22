@@ -16,6 +16,7 @@ document.addEventListener("keydown", event => {
   if (event.key !== "Escape" || !nav?.classList.contains("is-open")) return;
   nav.classList.remove("is-open");
   toggle?.setAttribute("aria-expanded", "false");
+  toggle?.setAttribute("aria-label", "開啟導覽選單");
   toggle?.focus();
 });
 const year = document.querySelector("#year");
