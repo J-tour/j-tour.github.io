@@ -4,8 +4,8 @@
 
 CREATE TABLE users (
   id TEXT PRIMARY KEY,
-  email TEXT,
-  email_normalized TEXT UNIQUE,
+  email_ciphertext TEXT,
+  email_lookup_hash TEXT UNIQUE,
   account_status TEXT NOT NULL DEFAULT 'active'
     CHECK (account_status IN ('active', 'suspended', 'closed')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -105,7 +105,8 @@ CREATE TABLE support_orders (
   id TEXT PRIMARY KEY,
   public_reference TEXT NOT NULL UNIQUE,
   supporter_user_id TEXT REFERENCES users(id),
-  supporter_email TEXT,
+  supporter_email_ciphertext TEXT,
+  supporter_email_lookup_hash TEXT,
   campaign_id TEXT NOT NULL REFERENCES campaigns(id),
   target_type TEXT NOT NULL CHECK (target_type IN ('jtour', 'artist', 'event', 'project')),
   target_id TEXT NOT NULL,
@@ -259,10 +260,19 @@ CREATE TABLE artist_allocations (
   UNIQUE (support_order_id, artist_id)
 );
 
+CREATE TABLE credential_types (
+  code TEXT PRIMARY KEY,
+  display_name TEXT NOT NULL,
+  jurisdiction_code TEXT,
+  description TEXT NOT NULL DEFAULT '',
+  is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1))
+);
+
 CREATE TABLE artist_credentials (
   id TEXT PRIMARY KEY,
   artist_id TEXT NOT NULL REFERENCES artists(id),
-  credential_type TEXT NOT NULL,
+  credential_type_code TEXT NOT NULL REFERENCES credential_types(code),
+  credential_type_label_snapshot TEXT NOT NULL,
   issuing_authority TEXT NOT NULL DEFAULT '',
   credential_number_ciphertext TEXT,
   jurisdiction_code TEXT,
@@ -303,7 +313,7 @@ CREATE INDEX idx_credential_reminders_due ON credential_reminders(delivery_statu
 CREATE TABLE notifications (
   id TEXT PRIMARY KEY,
   recipient_user_id TEXT REFERENCES users(id),
-  recipient_email TEXT,
+  recipient_email_ciphertext TEXT,
   channel TEXT NOT NULL CHECK (channel IN ('in_app', 'email')),
   template_key TEXT NOT NULL,
   locale TEXT NOT NULL DEFAULT 'zh-TW',
@@ -368,3 +378,40 @@ CREATE TABLE audit_logs (
 );
 CREATE INDEX idx_audit_logs_target ON audit_logs(target_type, target_id, created_at);
 CREATE INDEX idx_audit_logs_actor ON audit_logs(actor_user_id, created_at);
+
+-- Posted journals and their entries are immutable. Corrections must use a new
+-- reversing/adjustment journal; never rewrite historical financial records.
+CREATE TRIGGER prevent_posted_journal_update
+BEFORE UPDATE ON ledger_journals
+WHEN OLD.journal_status = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'posted ledger journals are immutable');
+END;
+
+CREATE TRIGGER prevent_posted_journal_delete
+BEFORE DELETE ON ledger_journals
+WHEN OLD.journal_status = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'posted ledger journals cannot be deleted');
+END;
+
+CREATE TRIGGER prevent_entry_insert_into_non_draft_journal
+BEFORE INSERT ON ledger_entries
+WHEN (SELECT journal_status FROM ledger_journals WHERE id = NEW.journal_id) <> 'draft'
+BEGIN
+  SELECT RAISE(ABORT, 'ledger entries can only be added to draft journals');
+END;
+
+CREATE TRIGGER prevent_posted_entry_update
+BEFORE UPDATE ON ledger_entries
+WHEN (SELECT journal_status FROM ledger_journals WHERE id = OLD.journal_id) = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'posted ledger entries are immutable');
+END;
+
+CREATE TRIGGER prevent_posted_entry_delete
+BEFORE DELETE ON ledger_entries
+WHEN (SELECT journal_status FROM ledger_journals WHERE id = OLD.journal_id) = 'posted'
+BEGIN
+  SELECT RAISE(ABORT, 'posted ledger entries cannot be deleted');
+END;
