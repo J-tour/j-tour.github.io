@@ -50,6 +50,20 @@ function isKnownApiPath(pathname) {
   return pathname === API_PREFIX || pathname.startsWith(API_PREFIX + "/");
 }
 
+function isReservedDomainRoute(pathname) {
+  return [
+    /^\\/v1\\/public\\/campaigns(?:\\/[^/]+)?$/,
+    /^\\/v1\\/support\\/quotes$/,
+    /^\\/v1\\/support\\/orders(?:\\/[^/]+(?:\\/payment-intent)?)?$/,
+    /^\\/v1\\/artist\\/me(?:\\/credentials(?:\\/[^/]+(?:\\/document(?:-upload-intent)?)?)?)?$/,
+    /^\\/v1\\/ops\\/credentials(?:\\/due|\\/[^/]+(?:\\/notes)?)?$/,
+    /^\\/v1\\/finance\\/(?:orders|ledger)$/,
+    /^\\/v1\\/finance\\/refunds\\/[^/]+\\/(?:approve|execute)$/,
+    /^\\/v1\\/admin\\/audit-logs$/,
+    /^\\/v1\\/webhooks\\/[^/]+$/
+  ].some((pattern) => pattern.test(pathname));
+}
+
 export default {
   async fetch(request, env, ctx) {
     const id = requestId();
@@ -80,6 +94,10 @@ export default {
 
     if (request.method === "GET" && url.pathname === API_PREFIX + "/public/currencies") {
       return errorResponse(request, env, id, 501, "NOT_IMPLEMENTED", "This endpoint is not implemented yet.");
+    }
+
+    if (isReservedDomainRoute(url.pathname)) {
+      return errorResponse(request, env, id, 501, "NOT_IMPLEMENTED", "This API endpoint is defined but not implemented yet.");
     }
 
     return errorResponse(request, env, id, 404, "NOT_FOUND", "The requested resource was not found.");
