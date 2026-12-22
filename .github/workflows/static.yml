@@ -1,48 +1,32 @@
-name: Validate and deploy storefront
+name: Validate J-TOUR website
 on:
-  push:
-    branches: ["main"]
   pull_request:
+    branches: ["main"]
+  push:
     branches: ["main"]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build:
+  quality:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4.4.0
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
-      - name: Validate
+      - name: Validate JavaScript
+        run: npm run check
+      - name: Run tests
+        run: npm test
+      - name: Build static site
+        run: npm run build
+      - name: Verify deployment artifact
         run: |
-          node --version
-          npm run check
-          npm test
-          npm run build
-      - name: Upload site only
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-  deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Setup Pages
-        uses: actions/configure-pages@v4
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          test -s dist/index.html
+          test -s dist/site.js
+          test -s dist/styles.css
+          grep -q 'https://www.j-tour.org/' dist/index.html
