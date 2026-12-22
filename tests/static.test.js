@@ -2,9 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 
-const read = path => readFile(new URL(`../public/${path}`, import.meta.url), "utf8");
+const read = path => readFile(new URL("../public/" + path, import.meta.url), "utf8");
 
-test("static storefront is Traditional Chinese, accessible and local-module CSP compatible", async () => {
+test("J-TOUR brand site has Traditional Chinese, secure metadata and accessible landmarks", async () => {
   const html = await read("index.html");
   assert.match(html, /lang="zh-Hant"/);
   assert.match(html, /name="viewport"/);
@@ -12,40 +12,48 @@ test("static storefront is Traditional Chinese, accessible and local-module CSP 
   assert.match(html, /script-src 'self'/);
   assert.match(html, /object-src 'none'/);
   assert.match(html, /form-action 'none'/);
-  assert.match(html, /<script type="module" src="\.\/app.js"><\/script>/);
+  assert.match(html, /rel="canonical" href="https:\/\/www\.j-tour\.org\//);
+  assert.match(html, /property="og:title"/);
+  assert.match(html, /class="skip-link"/);
+  assert.match(html, /<header class="site-header">/);
+  assert.match(html, /<nav class="main-nav"/);
+  assert.match(html, /<main id="main">/);
+  assert.match(html, /<footer class="site-footer">/);
+  assert.match(html, /id="artists"/);
+  assert.match(html, /id="updates"/);
+  assert.match(html, /id="contact"/);
+  assert.doesNotMatch(html, /購物袋|加入購物車|Shopify|商品結帳/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
   assert.doesNotMatch(html, /\sstyle\s*=/i);
-  assert.match(html, /class="skip-link"/);
-  assert.match(html, /<main id="main">/);
-  assert.match(html, /<dialog[^>]+aria-labelledby="product-title"/);
-  assert.match(html, /<dialog[^>]+aria-labelledby="cart-title"/);
-  assert.match(html, /<noscript>/);
-  assert.match(html, /展示模式|品牌與商品示例/);
 });
-test("no untrusted HTML insertion, fake order lookup, password or payment collection", async () => {
-  const app = await read("app.js");
+
+test("navigation is keyboard accessible and does not inject untrusted HTML", async () => {
+  const js = await read("site.js");
+  assert.match(js, /aria-expanded/);
+  assert.match(js, /Escape/);
+  assert.match(js, /classList\.remove\("is-open"\)/);
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/);
+});
+
+test("all referenced local assets and SEO files exist", async () => {
   const html = await read("index.html");
-  assert.doesNotMatch(app, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/);
-  assert.doesNotMatch(html, /type="(?:password|email)"|autocomplete="cc-/);
-  assert.doesNotMatch(html, /<form\b/);
-  assert.match(app, /window\.location\.assign\(cart\.checkoutUrl\)/);
-  assert.match(app, /await refreshCart\(\)/);
-});
-test("all referenced local modules, CSS and image assets exist", async () => {
-  const html = await read("index.html");
-  for (const match of html.matchAll(/(?:src|href)="\.\/([^"#]+)"/g)) {
-    await access(new URL(`../public/${match[1]}`, import.meta.url));
+  for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const path = match[1];
+    if (/^(?:https?:|mailto:|#)/.test(path)) continue;
+    const local = path.startsWith("/") ? path.slice(1) : path.replace(/^\.\//, "");
+    await access(new URL("../public/" + local, import.meta.url));
   }
-  for (const asset of ["tote.svg", "bottle.svg", "notebook.svg", "cap.svg"]) {
-    await access(new URL(`../public/assets/${asset}`, import.meta.url));
-  }
+  await access(new URL("../public/robots.txt", import.meta.url));
+  await access(new URL("../public/sitemap.xml", import.meta.url));
+  await access(new URL("../public/404.html", import.meta.url));
+  await access(new URL("../public/assets/og-cover.svg", import.meta.url));
 });
+
 test("responsive stylesheet honors reduced motion and visible keyboard focus", async () => {
   const css = await read("styles.css");
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /max-width:760px/);
-  assert.match(css, /max-width:480px/);
-  assert.match(css, /\[hidden\]/);
+  assert.match(css, /max-width:850px/);
+  assert.match(css, /max-width:640px/);
 });
