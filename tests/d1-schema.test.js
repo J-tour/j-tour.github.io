@@ -11,7 +11,7 @@ test("D1 schema executes as SQLite and enforces money, ownership and ledger cons
     "db = sqlite3.connect(':memory:')",
     "db.execute('PRAGMA foreign_keys = ON')",
     "with open(sys.argv[1], encoding='utf-8') as source: db.executescript(source.read())",
-    "tables = {row[0] for row in db.execute(\\\"SELECT name FROM sqlite_master WHERE type='table'\\\")}",
+    "tables = {row[0] for row in db.execute('SELECT name FROM sqlite_master WHERE type=?', ('table',))}",
     "required = {'users','user_sessions','user_roles','artists','campaigns','rewards','support_tiers','support_orders','order_items','payments','payment_events','refunds','ledger_accounts','ledger_journals','ledger_entries','artist_allocations','artist_credentials','credential_reminders','notifications','exchange_rates','translations','idempotency_keys','audit_logs'}",
     "assert required.issubset(tables), f'missing tables: {sorted(required - tables)}'",
     "db.execute('INSERT INTO users(id, email_normalized) VALUES (?, ?)', ('u1', 'artist@example.test'))",
@@ -36,7 +36,7 @@ test("D1 schema executes as SQLite and enforces money, ownership and ledger cons
     "assert columns['displayed_amount_minor'] == 'INTEGER'",
     "assert columns['charge_amount_minor'] == 'INTEGER'",
     "print(json.dumps({'tables': len(tables), 'currency_columns': 'INTEGER', 'constraints': 'passed'}))"
-  ].join("\\n");
+  ].join("\n");
   const result = spawnSync("python3", ["-c", python, schemaPath], { encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || result.stdout);
   const report = JSON.parse(result.stdout.trim());
