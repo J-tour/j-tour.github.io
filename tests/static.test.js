@@ -21,7 +21,12 @@ test("J-TOUR brand site has Traditional Chinese, secure metadata and accessible 
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /id="artists"/);
   assert.match(html, /id="updates"/);
-  assert.match(html, /id="contact"/);\n  assert.match(html, /href="\\/about\\/"/);\n  assert.match(html, /href="\\/artists\\/"/);\n  assert.match(html, /href="\\/events\\/"/);\n  assert.match(html, /href="\\/guide\\/"/);\n  assert.match(html, /href="\\/contact\\/"/);
+  assert.match(html, /id="contact"/);
+  assert.match(html, /href="\\/about\\/"/);
+  assert.match(html, /href="\\/artists\\/"/);
+  assert.match(html, /href="\\/events\\/"/);
+  assert.match(html, /href="\\/guide\\/"/);
+  assert.match(html, /href="\\/contact\\/"/);
   assert.doesNotMatch(html, /購物袋|加入購物車|Shopify|商品結帳/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
