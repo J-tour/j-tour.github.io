@@ -108,7 +108,7 @@ test("credential reminders switch at each configured boundary", () => {
 test("credential text is escaped and no upload, payment or external API is wired", () => {
   assert.match(app, /escapeHTML/);
   assert.doesNotMatch(html, /type="file"/);
-  assert.doesNotMatch(app, /fetch\\s*\\(|XMLHttpRequest|paymentIntent|stripe|tappay/i);
+  assert.doesNotMatch(app, /fetch\s*\(|XMLHttpRequest|paymentIntent|stripe|tappay/i);
 });
 
 test("responsive and reduced-motion styles are present", () => {
