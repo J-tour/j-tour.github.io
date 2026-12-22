@@ -1,7 +1,7 @@
 {
   "name": "j-tour.github.io",
   "version": "1.0.0",
-  "description": "J-TOUR static brand storefront with Shopify hosted commerce",
+  "description": "J-TOUR street artist brand website and Support & Rewards prototype",
   "private": true,
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory public",
