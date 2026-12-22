@@ -17,6 +17,8 @@ test("D1 schema executes as SQLite and enforces money, ownership and ledger cons
     "db.execute('INSERT INTO users(id, email_lookup_hash) VALUES (?, ?)', ('u1', 'email-hash-1'))",
     "db.execute('INSERT INTO artists(id, owner_user_id, slug, display_name) VALUES (?, ?, ?, ?)', ('a1', 'u1', 'artist-one', 'Artist One'))",
     "db.execute('INSERT INTO campaigns(id, target_type, artist_id, slug, title) VALUES (?, ?, ?, ?, ?)', ('c1', 'artist', 'a1', 'campaign-one', 'Campaign One'))",
+    "db.execute('INSERT INTO credential_types(code, display_name) VALUES (?, ?)', ('street-artist', 'Street Artist Permit'))",
+    "db.execute('INSERT INTO artist_credentials(id, artist_id, credential_type_code, credential_type_label_snapshot) VALUES (?, ?, ?, ?)', ('cred1', 'a1', 'street-artist', 'Street Artist Permit'))",
     "db.execute('INSERT INTO rewards(id, campaign_id, title) VALUES (?, ?, ?)', ('r1', 'c1', 'Digital thank-you'))",
     "db.execute('INSERT INTO support_tiers(id, campaign_id, reward_id, code, title, amount_minor, currency, currency_exponent) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', ('t1', 'c1', 'r1', 'tier-one', 'Tier One', 100, 'TWD', 0))",
     "try:",
@@ -26,19 +28,19 @@ test("D1 schema executes as SQLite and enforces money, ownership and ledger cons
     "    pass",
     "db.execute('INSERT INTO ledger_accounts(id, account_code, account_name, account_type, owner_type, currency) VALUES (?, ?, ?, ?, ?, ?)', ('cash-twd', 'cash', 'Cash', 'asset', 'jtour', 'TWD'))",
     "db.execute('INSERT INTO ledger_journals(id, source_type, source_id, currency, journal_status, debit_total_minor, credit_total_minor) VALUES (?, ?, ?, ?, ?, ?, ?)', ('j1', 'adjustment', 'adjustment-1', 'TWD', 'draft', 100, 100))",
-    "db.execute('INSERT INTO ledger_entries(id, journal_id, account_id, currency, entry_side, amount_minor) VALUES (?, ?, ?, ?, ?, ?)', ('e1', 'j1', 'cash-twd', 'TWD', 'debit', 100))
-db.execute("UPDATE ledger_journals SET journal_status = 'posted' WHERE id = 'j1'")
-try:
-    db.execute("UPDATE ledger_entries SET amount_minor = 200 WHERE id = 'e1'")
-    raise AssertionError('posted ledger entry unexpectedly mutable')
-except sqlite3.IntegrityError:
-    pass
-try:
-    db.execute("UPDATE ledger_journals SET debit_total_minor = 200 WHERE id = 'j1'")
-    raise AssertionError('posted journal unexpectedly mutable')
-except sqlite3.IntegrityError:
-    pass
-db.execute('INSERT INTO ledger_journals(id, source_type, source_id, currency, journal_status) VALUES (?, ?, ?, ?, ?)', ('j2', 'adjustment', 'adjustment-2', 'USD', 'draft'))",
+    "db.execute('INSERT INTO ledger_entries(id, journal_id, account_id, currency, entry_side, amount_minor) VALUES (?, ?, ?, ?, ?, ?)', ('e1', 'j1', 'cash-twd', 'TWD', 'debit', 100))",
+    "db.execute('UPDATE ledger_journals SET journal_status = ? WHERE id = ?', ('posted', 'j1'))",
+    "try:",
+    "    db.execute('UPDATE ledger_entries SET amount_minor = 200 WHERE id = ?', ('e1',))",
+    "    raise AssertionError('posted ledger entry unexpectedly mutable')",
+    "except sqlite3.IntegrityError:",
+    "    pass",
+    "try:",
+    "    db.execute('UPDATE ledger_journals SET debit_total_minor = 200 WHERE id = ?', ('j1',))",
+    "    raise AssertionError('posted journal unexpectedly mutable')",
+    "except sqlite3.IntegrityError:",
+    "    pass",
+    "db.execute('INSERT INTO ledger_journals(id, source_type, source_id, currency, journal_status) VALUES (?, ?, ?, ?, ?)', ('j2', 'adjustment', 'adjustment-2', 'USD', 'draft'))",
     "try:",
     "    db.execute('INSERT INTO ledger_entries(id, journal_id, account_id, currency, entry_side, amount_minor) VALUES (?, ?, ?, ?, ?, ?)', ('bad-entry', 'j2', 'cash-twd', 'USD', 'debit', 100))",
     "    raise AssertionError('cross-currency ledger entry unexpectedly accepted')",
