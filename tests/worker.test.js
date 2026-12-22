@@ -76,6 +76,15 @@ test("unimplemented domain endpoints fail closed without processing data", async
   assert.equal(body.data, undefined);
 });
 
+test("reserved artist and finance routes remain unimplemented rather than bypassing auth", async () => {
+  for (const path of ["/v1/artist/me", "/v1/finance/ledger", "/v1/support/orders"]) {
+    const response = await worker.fetch(makeRequest(path), env, {});
+    const body = await response.json();
+    assert.equal(response.status, 501, path);
+    assert.equal(body.error.code, "NOT_IMPLEMENTED", path);
+  }
+});
+
 test("wildcard CORS configuration does not match arbitrary origins", async () => {
   const response = await worker.fetch(makeRequest("/v1/health", { headers: { Origin: "https://attacker.example" } }), { ALLOWED_ORIGINS: "*" }, {});
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), null);
