@@ -1,15 +1,22 @@
 {
-  "name": "j-tour-brand-site",
-  "version": "2.0.0",
-  "description": "J-TOUR street artist brand website",
+  "name": "j-tour.github.io",
+  "version": "1.0.0",
+  "description": "J-TOUR static brand storefront with Shopify hosted commerce",
   "private": true,
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory public",
-    "check": "node --check public/site.js && node --check public/config.js && node --check public/shopify.js && node --check public/brand.js && node --check public/app.js && node --check public/support-demo/app.js",
+    "check": "node --check public/config.js && node --check public/shopify.js && node --check public/brand.js && node --check public/app.js && node --check public/support-demo/app.js",
     "test": "node --test",
     "build": "node --input-type=module -e \"import { rmSync, cpSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true }); cpSync('public', 'dist', { recursive: true });\""
   },
-  "repository": { "type": "git", "url": "https://github.com/J-tour/j-tour.github.io.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/J-tour/j-tour.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
   "type": "module",
-  "engines": { "node": "22.x" }
+  "engines": {
+    "node": ">=22"
+  }
 }
