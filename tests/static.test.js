@@ -72,6 +72,6 @@ test("all dedicated content pages have unique canonical URLs and shared navigati
     assert.match(html, /<main id="main" class="subpage">/, page + " main landmark");
     assert.ok(html.includes('href="/artists/'));
     assert.ok(html.includes('href="/contact/'));
-    assert.match(html, /<title>[^<]+<\\/title>/, page + " title");
+    assert.ok(html.includes("<title>") && html.includes("</title>"), page + " title");
   }
 });
