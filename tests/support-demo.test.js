@@ -14,7 +14,7 @@ function loadAppAt(localDate) {
     if (!elements.has(selector)) {
       elements.set(selector, {
         textContent: "", innerHTML: "", disabled: false, hidden: false, value: "",
-        dataset: {}, addEventListener() {}, scrollIntoView() {}, reset() {}
+        dataset: {}, classList: { add() {}, remove() {} }, addEventListener() {}, scrollIntoView() {}, reset() {}
       });
     }
     return elements.get(selector);
@@ -71,13 +71,20 @@ test("all five demo roles and credential reminder thresholds are present", () =>
 });
 
 test("local calendar date generation and day differences are timezone-safe", () => {
-  const lateEvening = new Date(2026, 0, 1, 23, 45, 0);
-  const context = loadAppAt(lateEvening);
-  assert.equal(context.daysFromNow(0), "2026-01-01");
-  assert.equal(context.daysFromNow(1), "2026-01-02");
-  assert.equal(context.dayDiff("2026-01-01"), 0);
-  assert.equal(context.dayDiff("2026-01-02"), 1);
-  assert.equal(context.dayDiff("2025-12-31"), -1);
+  const previousTZ = process.env.TZ;
+  process.env.TZ = "Asia/Taipei";
+  try {
+    const earlyMorning = new Date(2026, 0, 1, 0, 30, 0);
+    const context = loadAppAt(earlyMorning);
+    assert.equal(context.daysFromNow(0), "2026-01-01");
+    assert.equal(context.daysFromNow(1), "2026-01-02");
+    assert.equal(context.dayDiff("2026-01-01"), 0);
+    assert.equal(context.dayDiff("2026-01-02"), 1);
+    assert.equal(context.dayDiff("2025-12-31"), -1);
+  } finally {
+    if (previousTZ === undefined) delete process.env.TZ;
+    else process.env.TZ = previousTZ;
+  }
 });
 
 test("credential reminders switch at each configured boundary", () => {
