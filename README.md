@@ -1,123 +1,77 @@
-# J-TOUR 品牌網站與商城
+# J-TOUR 官方品牌網站
 
-原生 HTML／CSS／JavaScript 品牌前台，部署於 GitHub Pages；商品、庫存、購物車、付款、物流、訂單及管理員權限交由 Shopify 處理。不在靜態網站內建立假登入或儲存訂單資料。
+J-TOUR 是以街頭藝人為核心的品牌網站。本專案以原生 HTML、CSS 與 JavaScript 建置，內容聚焦品牌介紹、街頭藝人、活動消息及合作聯絡。
 
-**預設是展示模式，不能付款。** 品牌文案與商品是範例，正式營運前必須替換，並連接自己的 Shopify 商店。此專案沒有建立商店帳號、開通金流、設定物流或代替商家的法規義務。
+目前網站已建立品牌首頁與響應式導覽。藝人名錄、活動消息、正式聯絡方式、團隊介紹與服務細節，仍待品牌方提供正式資料後發布；不會使用虛構的藝人、活動或聯絡資訊填補。
 
-## 開發與目錄
+## 網站與網域
 
-需要 Node.js 22 以上與 Python 3（本機預覽）。沒有第三方 npm 依賴，無須安裝套件。
+- 正式主要網址：https://www.j-tour.org/
+- j-tour.org：永久轉址至 www.j-tour.org
+- j-tour.band：永久轉址至 www.j-tour.org
+- 部署平台：Vercel（靜態網站與內建 CDN）
+- 網域註冊商：Namecheap
+- GitHub Actions：只負責 PR／main 的檢查、測試與建置；不再部署 GitHub Pages，避免多套部署流程覆蓋網站。
+- public/ 是網站原始檔；npm run build 將其複製到 dist/，Vercel 部署 dist/。
 
-- `npm run dev`：在 `http://localhost:4173` 預覽，不要直接以 `file://` 開啟。
-- `npm run check`：JavaScript 語法檢查。
-- `npm test`：Node.js 內建測試，使用模擬 API，不會建立真實訂單。
-- `npm run build`：清除並重新產生 `dist/`，只複製 `public/`。
-- `public/`：唯一部署來源；品牌設定、頁面、樣式及 Shopify API 用戶端。
-- `tests/`：商城整合與錯誤處理測試。
-- `legacy/`：原 PHP 空白頁、Jekyll 設定及 Disqus／廣告設定，僅封存、不部署。
+正式網域 DNS 尚須依 Namecheap 現有紀錄驗收；未經核對，不應更動 Nameservers 或刪除既有 DNS 記錄。
 
-原街頭藝人連結保留在本文末尾；舊廣告與留言服務不會在新網站載入。
+## 開發方式
 
-## 商城設定與信任邊界
+需求：Node.js 22、Python 3（僅本機預覽需要）。
 
-在 Shopify 建立商店並啟用 Headless 銷售管道，取得 **public Storefront access token**，填入 `public/config.js` 的商店設定。使用原始 `商店名稱.myshopify.com` 網域，而不是任意網址。API 使用有版本的 Storefront GraphQL 端點，升級版本前先執行測試並在測試商店驗收。
+    npm run dev
+    npm run check
+    npm test
+    npm run build
 
-public token 會公開在瀏覽器，是受限的 Storefront 憑證，不是後台登入憑證。只授予前台商品／內容讀取與購物車所需權限。**絕不可填入 Admin API token、private Storefront token、付款金鑰或管理員帳密。** 若商店方案不能提供公開 Storefront API，請先完成 Shopify 端配置，不要把私密 token 放入前台替代。
+- npm run dev：在 http://localhost:4173 啟動本機預覽。
+- npm run check：檢查 JavaScript 語法。
+- npm test：執行 Node.js 內建測試。
+- npm run build：重新產生 dist/。
 
-`public/config.js` 主要設定：
+目前沒有第三方 npm 執行期依賴。
 
-| 設定 | 用途 |
-| --- | --- |
-| `shopDomain` | 原始 `商店名稱.myshopify.com` 網域 |
-| `storefrontAccessToken` | 僅限公開 Storefront token |
-| `apiVersion` | 預設 `2026-07`，須與用戶端支援版本一致 |
-| `checkoutDomain` | 若結帳網址使用自訂主要網域，填入其純網域名稱以明確允許轉址；否則留空 |
-| `customerAccountUrl` | 官方託管顧客帳號網址；未設定則不提供查詢入口 |
-| `pageHandles.story`／`pageHandles.contact` | Shopify 頁面 handle，留空使用本機品牌文案 |
-| `brand` | 品牌名稱、標語、故事、客服信箱／時間與 Instagram |
+## 專案結構
 
-Shopify Pages 使用 `bodySummary` 純文字摘要，適合短篇品牌介紹與聯絡資訊；長文可能被 Shopify 截短。請授予內容讀取權限，並檢查已發布頁面能透過 Storefront API 讀取。長篇政策請使用 Shopify 託管政策頁，不要把摘要當成完整政策。
+- public/index.html：品牌首頁、SEO metadata 與主要內容。
+- public/styles.css：桌面／行動版樣式、鍵盤焦點與減少動態效果支援。
+- public/site.js：導覽選單與頁面互動。
+- public/assets/：品牌識別與社群分享素材。
+- public/robots.txt、public/sitemap.xml：搜尋引擎索引設定。
+- public/404.html：品牌錯誤頁。
+- tests/：前台安全、結構、資源與既有整合模組測試。
+- vercel.json：靜態網站路由與安全回應標頭。
+- .github/workflows/static.yml：CI 品質檢查，不負責正式部署。
 
-1. 建立商品、圖片、規格、價格與庫存，將商品發布到 Headless 管道；設定銷售市場及幣別。
-2. 更新品牌名稱、故事、聯絡方式；可使用 Shopify Pages 管理可設定的品牌內容，內容以純文字安全呈現。
-3. 啟用 Shopify 客戶帳號，確認訂單查詢入口可以登入自己的商店。
-4. 在 Shopify 設定付款方式、物流區域／費率、稅務、退換貨及隱私政策；確認所選金流在營運地區可用。
-5. 完成下列上線驗收後，再對外宣告可交易。
+舊 Shopify 商城模組目前不會由新版首頁載入；在確認是否完全退役前，保留既有測試與程式碼作為歷史實作，不應重新接回正式網站。
 
-商品金額、可售狀態、購物車與結帳網址來自 Shopify。運費、稅額、折扣、最終價格與庫存以 Shopify 結帳結果為準；前台不自行決定付款成功，也不接收卡號。API 故障不會切換成可下單的假商城。
+## 品牌內容上線前置
 
-購物車識別資料只用來恢復購物流程，不在瀏覽器儲存顧客資料。共享裝置請清除網站資料；請勿將含購物車識別碼或訂單網址的內容貼入公開 issue／日誌。
+以下項目需要品牌方提供或確認：
 
-## 管理後台與營運
+1. 正式 Logo、品牌識別規範、主視覺及可公開使用的照片。
+2. 品牌故事、團隊介紹、品牌定位與對外服務範圍。
+3. 街頭藝人名錄：藝名、表演類型、簡介、照片、社群連結及公開授權。
+4. 活動消息：活動名稱、日期、地點、主辦單位、報名或售票方式。
+5. 合作聯絡：正式電子郵件、社群帳號、合作流程及回覆時間。
+6. 是否要提供街頭藝人申請、場地、法規等外部資源；如要提供，需逐一核對官方來源、有效性及更新日期。
 
-網站的管理入口連到 Shopify 官方後台，認證與授權由 Shopify 執行，並非任何訪客都可編輯的本機後台。
+任何涉及個人資料、肖像或作品的內容，發布前都應取得適當授權。活動、服務、合作夥伴及聯絡資訊以品牌方確認的正式資料為準。
 
-- 商品／圖片／庫存：使用 Shopify Products 及 Inventory。
-- 訂單／退款／出貨：使用 Shopify Orders，付款與物流狀態以後台紀錄為準。
-- 品牌內容：使用設定的 Shopify Pages；站點固定文字及視覺樣式仍透過程式碼管理。
-- 權限：啟用雙因素驗證，依實際方案建立最小權限的員工角色，商品編輯人員不應具有退款或員工管理權限。
-- 訂單查詢：顧客前往 Shopify 託管帳號頁面驗證身分，不在公開頁面提供以任意訂單號查詢個資的功能。
+## 品質與上線流程
 
-本網站不需要付款 webhook；付款結果與履約由 Shopify 記錄。若未來需自行串接 ERP／物流 webhook，必須使用獨立伺服器驗證簽章、去重及存取控管，不可直接放在 GitHub Pages。
+1. 在功能分支建立變更，透過 Pull Request 合併至 main。
+2. GitHub Actions 必須通過 JavaScript 檢查、測試、建置及輸出檔案驗證。
+3. Vercel Preview 必須完成桌面／手機版、導覽、404、SEO、安全標頭與網域轉址驗收。
+4. 品牌內容與素材完成確認後，才進行正式上線。
+5. 正式部署後檢查 HTTPS、canonical、301／308 轉址、robots、sitemap 及主要頁面。
+6. DNS 變更前先備份 Namecheap 現有記錄；Cloudflare 目前不是上線必要條件，先使用 Vercel CDN。
 
-## 部署
+## 安全原則
 
-在 GitHub Settings → Pages 將 Source 設為 **GitHub Actions**。唯一的 `.github/workflows/static.yml` 會在 PR 執行檢查、測試及建置；只有 `main` 分支可部署。請對 `github-pages` environment 設定部署保護，並將驗證工作設為合併前必要檢查。
-
-部署產物只有 `dist/`；不會發布倉庫、測試或封存資料。資源使用相對路徑，支援網域首頁與專案子路徑。若使用自訂網域，須另外設定 DNS、Pages 網域與 HTTPS，並同步更新網站 SEO／商店連結設定。正式品牌的 HTML 標題、meta description 與固定文案也要在 `public/index.html` 更新，不能只修改執行時設定就假設搜尋引擎會同步取得。
-
-回復版本：還原有問題的提交後重新部署，或重跑已驗證版本的 workflow。前台回復不會回復 Shopify 商品、庫存與訂單資料。
-
-## 上線驗收與備份
-
-自動測試僅驗證用戶端整合，**尚未驗證任何真實商店、金流、員工權限或配送服務**。正式上線前在測試商店逐項驗收：
-
-- 未設定時清楚顯示展示模式，不能付款；設定錯誤／斷線時顯示錯誤，不產生假訂單。
-- 手機與桌面可瀏覽商品、選擇規格；售罄商品不能加入，鍵盤可操作對話框與購物車。
-- 加入、修改數量、移除、重整恢復購物車；網路失敗不會自動重送可能已成功的購物車變更。
-- 修改後台價格／庫存後重新操作，確認以 API 與託管結帳結果為準。
-- 使用 Shopify 測試付款，分別驗證成功、失敗、取消、庫存不足、運費、稅額及訂單信件；測試完成後再啟用正式付款。
-- 登出管理員無法操作後台，受限員工無法執行越權操作；顧客只能查到自己帳號的訂單。
-- 確認品牌內容、圖片授權、聯絡資料、SEO、隱私／退貨政策均為正式版本。
-
-備份分為兩部分：前台設定與程式碼由 Git 歷史保存；商店資料依 Shopify 提供的匯出功能定期匯出商品與訂單，另外保存原始圖片與頁面文案，或使用經審查的商店備份服務。備份含顧客資料時必須加密、限制存取並設定保留期限，**不得提交到本公開倉庫**。定期在測試商店演練還原，不能把程式碼備份當成訂單備份。
-
-## 原有街頭藝人資源（保留）
-
-### Yihren self-service portal
-### Busking street
-- [Search Taiwan on map](https://cloud.culture.tw/frontsite/inquiry/PerformerPlaceAction.do?method=doFindAll)
-### Busker application
-Where you can apply liscences and street  performance approvements from North to South and West to East.
-#### [Taiwan](https://cloud.culture.tw/frontsite/inquiry/cityAndCountyTheme.do?method=view)
-- [Keelung, Taipei and Taoyuan](https://busker.culture.tw/member/loginIndex)
-  - [Keelung City](https://busker.culture.tw/keelung)
-  - [Taipei City](https://busker.culture.tw/taipei)
-    - [臺北市信義及西門徒步區街頭藝人從事藝文展演活動申請管理要點](https://www.laws.taipei.gov.tw/Law/LawSearch/LawInformation?sysNumber=P31D3068)
-    - [臺北市街頭藝人從事藝文展演活動管理辦法](https://tpbusker.gov.taipei/newscontent.aspx?id=26)
-  - [New Taipei City](https://busker.culture.tw/newtaipei)
-  - [Taoyuan City](https://busker.culture.tw/taoyuan)
-    - [Taoyuan City Backup](https://taobuskers.azurewebsites.net/Home/Index2)
-    - [桃園市街頭藝人從事藝文活動管理辦法](https://law.tycg.gov.tw/LawContent.aspx?id=GL002448)
-- Hsinchu
-  - [Hsinchu County](https://busker.culture.tw/hsinchu)
-  - [Hsinchu City](https://busker.culture.tw/hsinchucity)
-- [Yilan](https://busker.culture.tw/yilan)
-- [Miaoli](https://busker.culture.tw/miaoli)
-- [Hualien](https:/busker.culture.tw/hualien)
-- [Taichung](https://buskers.taichung.gov.tw/index.php)
-- [Changhua](https://busker.culture.tw/changhua)
-- [Nantou](https://busker.culture.tw/nantou)
-- [Yunlin](https://busker.culture.tw/yunlin)
-- Chiayi
-  - [Chiayi County](https://busker.culture.tw/chiayi)
-  - [Chiayi City](https://busker.culture.tw/chiayicity)
-- [Taitung](https://busker.culture.tw/taitung)
-- [Tainan](https://buskersapply.tainan.gov.tw)
-- [Kaohsiung](https://busker.culture.tw/kaohsiung)
-- [Pingtung](https://busker.culture.tw/pingtung)
-- [Penghu](https://busker.culture.tw/penghu)
-
-### Busking law
-- [噪音管制法](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0030001)
-  - [噪音管制標準](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0030006&kw=%e5%99%aa%e9%9f%b3%e7%ae%a1%e5%88%b6)
+- 靜態網站不蒐集付款資料、帳號密碼或顧客個資。
+- 不把私密 API token、管理員憑證或 DNS 憑證提交到 Git。
+- Preview 部署維持 Vercel 團隊登入保護；正式網域才對公眾開放。
+- Vercel 部署使用 HTTPS 與安全回應標頭。
+- GitHub Actions 不再部署 GitHub Pages，正式環境只保留單一部署來源。
