@@ -10,11 +10,14 @@ const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.me
 
 function loadAppAt(localDate) {
   const elements = new Map();
+  const documentListeners = {};
   const getElement = (selector) => {
     if (!elements.has(selector)) {
       elements.set(selector, {
         textContent: "", innerHTML: "", disabled: false, hidden: false, value: "",
-        dataset: {}, classList: { add() {}, remove() {} }, addEventListener() {}, scrollIntoView() {}, reset() {}
+        dataset: {}, listeners: {}, classList: { add() {}, remove() {} },
+        addEventListener(type, handler) { this.listeners[type] = handler; },
+        scrollIntoView() {}, reset() {}
       });
     }
     return elements.get(selector);
@@ -27,7 +30,7 @@ function loadAppAt(localDate) {
   const document = {
     querySelector: getElement,
     querySelectorAll: () => [],
-    addEventListener() {}
+    addEventListener(type, handler) { documentListeners[type] = handler; }
   };
   const context = {
     Date: FixedDate,
@@ -37,6 +40,9 @@ function loadAppAt(localDate) {
     console
   };
   vm.runInNewContext(app, context, { filename: "support-demo/app.js" });
+  context.__elements = elements;
+  context.__dispatchClick = (target) => documentListeners.click({ target });
+  context.__dispatchElement = (selector, type, event) => elements.get(selector).listeners[type](event);
   return context;
 }
 
@@ -121,6 +127,54 @@ test("credential text is escaped and no upload, payment or external API is wired
 test("responsive and reduced-motion styles are present", () => {
   assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /prefers-reduced-motion/);
+});
+
+
+test("support list add/remove, currency display and mock checkout work through events", () => {
+  const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
+  const element = (selector) => context.__elements.get(selector);
+  context.__dispatchClick({ closest(selector) {
+    return selector === ".add-tier" ? { dataset: { id: "open" } } : null;
+  } });
+  assert.equal(element("#basket-count").textContent, "1");
+  assert.equal(element("#basket-total").textContent, "NT$500");
+
+  context.__dispatchElement("#currency-select", "change", { target: { value: "JPY" } });
+  assert.equal(element("#basket-total").textContent, "¥2,325");
+
+  context.__dispatchClick({ closest(selector) {
+    return selector === "[data-remove]" ? { dataset: { remove: "0" } } : null;
+  } });
+  assert.equal(element("#basket-count").textContent, "0");
+  assert.equal(element("#basket-total").textContent, "¥0");
+
+  context.__dispatchElement("#checkout-button", "click", {});
+  assert.match(element("#checkout-result").textContent, /沒有建立訂單或進行付款/);
+});
+
+test("artist credential submission stores only in-memory data and escapes HTML", () => {
+  const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
+  const element = (selector) => context.__elements.get(selector);
+  element("#cred-name").value = "<script>alert(1)</script>";
+  element("#cred-authority").value = "測試核發機關";
+  element("#cred-expiry").value = "2027-02-01";
+  element("#cred-status").value = "已核發";
+  element("#cred-note").value = "僅供測試";
+  const form = element("#credential-form");
+  context.__dispatchElement("#credential-form", "submit", {
+    preventDefault() {},
+    target: form
+  });
+  assert.match(element("#credential-list").innerHTML, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.doesNotMatch(element("#credential-list").innerHTML, /<script>/);
+  assert.match(element("#credential-feedback").textContent, /儲存於本頁記憶體/);
+  assert.equal(form.hidden, true);
+});
+
+test("role switch updates the visible permission explanation", () => {
+  const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
+  context.__dispatchElement("#role-select", "change", { target: { value: "finance" } });
+  assert.match(context.__elements.get("#permission-copy").textContent, /財務管理員/);
 });
 
 test("package metadata no longer describes a Shopify-hosted storefront", () => {
