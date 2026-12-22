@@ -43,13 +43,14 @@ const permissions = {
  supporter: { sections:["support"], copy:"支持者僅能瀏覽支持方案及管理自己的支持清單。" },
  artist: { sections:["artist"], copy:"藝人可查看及更新自己的個人資料與憑證；不能查看其他藝人或財務資料。" },
  operations: { sections:["artist","admin"], copy:"營運人員可檢視藝人憑證、處理提醒及履約工作；不可執行財務撥款。" },
- finance: { sections:["support","admin"], copy:"財務管理員可查看支持交易、退款與待分配帳務；不應任意讀取完整憑證文件。" },
+ finance: { sections:["admin"], copy:"財務管理員可查看支持交易、退款與待分配帳務；不應任意讀取完整憑證文件。" },
  super: { sections:["support","artist","admin"], copy:"最高管理員可檢視所有示範模組與權限設定。正式系統仍須採最小權限及完整稽核紀錄。" }
 };
 function setRole(role) {
   state.role=role; const allowed=permissions[role].sections;
   document.querySelectorAll("[data-section]").forEach(section=>{section.hidden=!allowed.includes(section.dataset.section);});
   document.querySelectorAll("[data-nav]").forEach(link=>{link.hidden=!allowed.includes(link.dataset.nav);});
+  document.querySelectorAll("[data-access]").forEach(el=>{el.hidden=!el.dataset.access.split(" ").includes(role);});
   $("#permission-copy").textContent=permissions[role].copy;
   const first=allowed[0]; if(first) location.hash=first;
   toast("已切換測試身分");
