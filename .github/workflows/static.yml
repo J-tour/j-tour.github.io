@@ -1,9 +1,9 @@
 name: Validate and deploy storefront
 on:
   push:
-    branches: ["main"]
+    branches: ["**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "prototype/support-rewards-demo-main"]
   workflow_dispatch:
 permissions:
   contents: read
