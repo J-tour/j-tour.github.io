@@ -82,7 +82,7 @@ export default {
       return errorResponse(request, env, id, 501, "NOT_IMPLEMENTED", "This endpoint is not implemented yet.");
     }
 
-    return errorResponse(request, env, id, 501, "NOT_IMPLEMENTED", "This API route is not implemented yet.");
+    return errorResponse(request, env, id, 404, "NOT_FOUND", "The requested resource was not found.");
   }
 };
 
