@@ -34,6 +34,7 @@
 | 422 | VALIDATION_ERROR | Invalid domain input |
 | 429 | RATE_LIMITED | Retry after server-provided interval |
 | 502 | PAYMENT_PROVIDER_ERROR | Provider unavailable or unusable response |
+| 501 | NOT_IMPLEMENTED | Contracted route not implemented in the current scaffold |
 | 503 | SERVICE_UNAVAILABLE | Temporary service failure |
 
 ## Endpoint contract
