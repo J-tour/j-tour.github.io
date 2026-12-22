@@ -11,8 +11,23 @@ const tierData = {
 };
 const rates = { TWD: 1, JPY: 4.65, USD: 0.031, EUR: 0.029, KRW: 42.2, HKD: 0.242 };
 const currencyNames = { TWD: "NT$", JPY: "¥", USD: "$", EUR: "€", KRW: "₩", HKD: "HK$" };
-function daysFromNow(days) { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0,10); }
-function dayDiff(date) { return Math.ceil((new Date(date + "T23:59:59") - new Date()) / 86400000); }
+function daysFromNow(days) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + days);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+function dayDiff(date) {
+  const [year, month, day] = String(date).split("-").map(Number);
+  if (!year || !month || !day) return Number.NaN;
+  const expiry = new Date(year, month - 1, day);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((expiry - today) / 86400000);
+}
 function formatMoney(twd) { const value = Math.round(twd * rates[state.currency]); return currencyNames[state.currency] + value.toLocaleString("en-US"); }
 function toast(message) { const el=$("#toast"); el.textContent=message; el.classList.add("show"); window.setTimeout(()=>el.classList.remove("show"),2200); }
 function renderBasket() {
