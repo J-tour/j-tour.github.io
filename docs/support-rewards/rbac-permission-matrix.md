@@ -17,7 +17,7 @@
 | Execute refunds | No | No | No | No initially | No | Separate step-up permission |
 | Edit campaigns/rewards/translations | No | No | No | No | Yes | Yes |
 | Manage users / role grants | No | No | No | No | No | Yes, audited |
-| Read audit logs | No | Operational subset | Finance subset | No | Yes, redacted | Yes, redacted |
+| Read audit logs | No | No | Operational subset | Finance subset | No | Yes, redacted | Yes, redacted |
 | Payout / artist withdrawal | Disabled | Disabled | Disabled | Disabled | Disabled | Disabled in v1 |
 
 ## Enforcement rules
