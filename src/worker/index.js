@@ -51,17 +51,32 @@ function isKnownApiPath(pathname) {
 }
 
 function isReservedDomainRoute(pathname) {
-  return [
-    /^\\/v1\\/public\\/campaigns(?:\\/[^/]+)?$/,
-    /^\\/v1\\/support\\/quotes$/,
-    /^\\/v1\\/support\\/orders(?:\\/[^/]+(?:\\/payment-intent)?)?$/,
-    /^\\/v1\\/artist\\/me(?:\\/credentials(?:\\/[^/]+(?:\\/document(?:-upload-intent)?)?)?)?$/,
-    /^\\/v1\\/ops\\/credentials(?:\\/due|\\/[^/]+(?:\\/notes)?)?$/,
-    /^\\/v1\\/finance\\/(?:orders|ledger)$/,
-    /^\\/v1\\/finance\\/refunds\\/[^/]+\\/(?:approve|execute)$/,
-    /^\\/v1\\/admin\\/audit-logs$/,
-    /^\\/v1\\/webhooks\\/[^/]+$/
-  ].some((pattern) => pattern.test(pathname));
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts[0] !== "v1") return false;
+  const [, group, resource, id, action, subaction] = parts;
+  if (group === "public" && resource === "campaigns") return parts.length === 3 || parts.length === 4;
+  if (group === "support" && resource === "quotes") return parts.length === 3;
+  if (group === "support" && resource === "orders") {
+    return parts.length === 3 || parts.length === 4 ||
+      (parts.length === 5 && action === "payment-intent");
+  }
+  if (group === "artist" && resource === "me") {
+    return parts.length === 2 || parts.length === 3 ||
+      (parts.length === 4 && id === "credentials") ||
+      (parts.length === 5 && id === "credentials") ||
+      (parts.length === 6 && id === "credentials" &&
+        (action === "document" || action === "document-upload-intent"));
+  }
+  if (group === "ops" && resource === "credentials") {
+    return (parts.length === 3) ||
+      (parts.length === 4 && (id === "due" || Boolean(id))) ||
+      (parts.length === 5 && action === "notes");
+  }
+  if (group === "finance" && (resource === "orders" || resource === "ledger")) return parts.length === 3;
+  if (group === "finance" && resource === "refunds") return parts.length === 5 && (action === "approve" || action === "execute");
+  if (group === "admin" && resource === "audit-logs") return parts.length === 3;
+  if (group === "webhooks") return parts.length === 3 && Boolean(resource);
+  return false;
 }
 
 export default {
