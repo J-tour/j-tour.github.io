@@ -112,7 +112,7 @@ test("credential text is escaped and no upload, payment or external API is wired
 });
 
 test("responsive and reduced-motion styles are present", () => {
-  assert.match(css, /@media\\(max-width:760px\\)/);
+  assert.match(css, /@media\(max-width:760px\)/);
   assert.match(css, /prefers-reduced-motion/);
 });
 
