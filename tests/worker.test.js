@@ -46,11 +46,11 @@ test("untrusted CORS preflight is rejected", async () => {
   assert.equal(body.error.code, "FORBIDDEN");
 });
 
-test("unknown API route returns a stable not-implemented response", async () => {
+test("unknown API route returns a stable 404 response", async () => {
   const response = await worker.fetch(makeRequest("/v1/not-a-route"), env, {});
   const body = await response.json();
-  assert.equal(response.status, 501);
-  assert.equal(body.error.code, "NOT_IMPLEMENTED");
+  assert.equal(response.status, 404);
+  assert.equal(body.error.code, "NOT_FOUND");
   assert.ok(body.requestId);
 });
 
