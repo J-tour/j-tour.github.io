@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertPermission, hasPermission } from "../src/support-rewards/authorization.js";
+import { assertPermission, assertRefundApprovalPermission, canApproveRefund, hasPermission } from "../src/support-rewards/authorization.js";
 import { assertBalancedJournal, assertTransition, canTransition } from "../src/support-rewards/state-machines.js";
 
 test("artist access is restricted to the authenticated artist", () => {
@@ -25,6 +25,14 @@ test("super admin actions are explicit and payout remains disabled", () => {
   assert.equal(hasPermission(a,"finance.refunds.execute"),true);
   assert.equal(hasPermission(a,"admin.roles.grant"),true);
   assert.equal(hasPermission(a,"finance.payouts.execute"),false);
+});
+test("refund approval requires a different authorized reviewer", () => {
+  const finance = { userId:"reviewer-1", roles:["finance_admin"] };
+  const refund = { requestedBy:"requester-1" };
+  assert.equal(canApproveRefund(finance, refund), true);
+  assert.equal(canApproveRefund({ userId:"requester-1", roles:["finance_admin"] }, refund), false);
+  assert.equal(canApproveRefund({ userId:"reviewer-1", roles:["operations"] }, refund), false);
+  assert.throws(() => assertRefundApprovalPermission({ userId:"requester-1", roles:["finance_admin"] }, refund), { code:"FORBIDDEN", status:403 });
 });
 test("supporter order reads require owner identity or scoped order access", () => {
   assert.equal(hasPermission({userId:"u1",roles:[]},"support.orders.read:own",{ownerUserId:"u1"}),true);
