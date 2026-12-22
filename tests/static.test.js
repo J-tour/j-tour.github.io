@@ -21,7 +21,7 @@ test("J-TOUR brand site has Traditional Chinese, secure metadata and accessible 
   assert.match(html, /<footer class="site-footer">/);
   assert.match(html, /id="artists"/);
   assert.match(html, /id="updates"/);
-  assert.match(html, /id="contact"/);
+  assert.match(html, /id="contact"/);\n  assert.match(html, /href="\\/about\\/"/);\n  assert.match(html, /href="\\/artists\\/"/);\n  assert.match(html, /href="\\/events\\/"/);\n  assert.match(html, /href="\\/guide\\/"/);\n  assert.match(html, /href="\\/contact\\/"/);
   assert.doesNotMatch(html, /購物袋|加入購物車|Shopify|商品結帳/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
@@ -56,4 +56,17 @@ test("responsive stylesheet honors reduced motion and visible keyboard focus", a
   assert.match(css, /:focus-visible/);
   assert.match(css, /max-width:850px/);
   assert.match(css, /max-width:640px/);
+});
+
+test("all dedicated content pages have unique canonical URLs and shared navigation", async () => {
+  const pages = ["about", "artists", "events", "guide", "contact"];
+  for (const page of pages) {
+    const html = await read(page + "/index.html");
+    assert.match(html, /lang="zh-Hant"/, page + " language");
+    assert.match(html, new RegExp('rel="canonical" href="https://www\\.j-tour\\.org/' + page + '/"'), page + " canonical");
+    assert.match(html, /<main id="main" class="subpage">/, page + " main landmark");
+    assert.match(html, /href="\\/artists\\/"/, page + " shared navigation");
+    assert.match(html, /href="\\/contact\\/"/, page + " contact CTA");
+    assert.match(html, /<title>[^<]+<\\/title>/, page + " title");
+  }
 });
