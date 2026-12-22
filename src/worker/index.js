@@ -61,11 +61,11 @@ function isReservedDomainRoute(pathname) {
       (parts.length === 5 && action === "payment-intent");
   }
   if (group === "artist" && resource === "me") {
-    return parts.length === 2 || parts.length === 3 ||
+    return parts.length === 3 ||
       (parts.length === 4 && id === "credentials") ||
       (parts.length === 5 && id === "credentials") ||
       (parts.length === 6 && id === "credentials" &&
-        (action === "document" || action === "document-upload-intent"));
+        (subaction === "document" || subaction === "document-upload-intent"));
   }
   if (group === "ops" && resource === "credentials") {
     return (parts.length === 3) ||
