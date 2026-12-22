@@ -22,6 +22,8 @@ test("role switching and credential reminder thresholds are implemented", () => 
   for (const role of ["supporter","artist","operations","finance","super"]) assert.match(app, new RegExp(role));
   for (const threshold of [7,14,30,60,90]) assert.match(app, new RegExp(`days<=${threshold}`));
   assert.match(app, /逾期/);
+  assert.match(app, /finance: \{ sections:\["admin"\]/);
+  assert.match(app, /data-access/);
 });
 test("credential data is rendered as escaped text and no upload/payment provider is wired", () => {
   assert.match(app, /escapeHTML/);
