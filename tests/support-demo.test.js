@@ -41,6 +41,7 @@ function loadAppAt(localDate) {
   };
   vm.runInNewContext(app, context, { filename: "support-demo/app.js" });
   context.__elements = elements;
+  context.__getElement = getElement;
   context.__dispatchClick = (target) => documentListeners.click({ target });
   context.__dispatchElement = (selector, type, event) => elements.get(selector).listeners[type](event);
   return context;
@@ -132,11 +133,11 @@ test("responsive and reduced-motion styles are present", () => {
 
 test("support list add/remove, currency display and mock checkout work through events", () => {
   const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
-  const element = (selector) => context.__elements.get(selector);
+  const element = (selector) => context.__getElement(selector);
   context.__dispatchClick({ closest(selector) {
     return selector === ".add-tier" ? { dataset: { id: "open" } } : null;
   } });
-  assert.equal(element("#basket-count").textContent, "1");
+  assert.equal(String(element("#basket-count").textContent), "1");
   assert.equal(element("#basket-total").textContent, "NT$500");
 
   context.__dispatchElement("#currency-select", "change", { target: { value: "JPY" } });
@@ -145,7 +146,7 @@ test("support list add/remove, currency display and mock checkout work through e
   context.__dispatchClick({ closest(selector) {
     return selector === "[data-remove]" ? { dataset: { remove: "0" } } : null;
   } });
-  assert.equal(element("#basket-count").textContent, "0");
+  assert.equal(String(element("#basket-count").textContent), "0");
   assert.equal(element("#basket-total").textContent, "¥0");
 
   context.__dispatchElement("#checkout-button", "click", {});
@@ -174,7 +175,7 @@ test("artist credential submission stores only in-memory data and escapes HTML",
 test("role switch updates the visible permission explanation", () => {
   const context = loadAppAt(new Date(2026, 0, 1, 12, 0, 0));
   context.__dispatchElement("#role-select", "change", { target: { value: "finance" } });
-  assert.match(context.__elements.get("#permission-copy").textContent, /財務管理員/);
+  assert.match(context.__getElement("#permission-copy").textContent, /財務管理員/);
 });
 
 test("package metadata no longer describes a Shopify-hosted storefront", () => {
