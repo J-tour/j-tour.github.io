@@ -12,12 +12,12 @@ const ROLE_PERMISSIONS = Object.freeze({
 const SELF_SCOPED = new Set(["artist.profile.read:self","artist.profile.update:self","artist.credentials.read:self","artist.credentials.create:self","artist.credentials.update:self","artist.credentials.document.upload:self","artist.credentials.document.read:self"]);
 export function hasPermission(actor, permission, resource = {}) {
   if (!actor || !permission || !Array.isArray(actor.roles)) return false;
+  if (permission === "support.orders.read:own") return Boolean(actor.userId && resource.ownerUserId === actor.userId) || Boolean(resource.orderId && actor.orderAccessIds?.includes(resource.orderId));
   const roles = new Set(actor.roles);
   if (roles.has("super_admin")) return ROLE_PERMISSIONS.super_admin.includes(permission);
   for (const role of roles) {
     if (!(ROLE_PERMISSIONS[role] || []).includes(permission)) continue;
     if (SELF_SCOPED.has(permission)) return Boolean(actor.artistId && resource.artistId && actor.artistId === resource.artistId);
-    if (permission === "support.orders.read:own") return Boolean(actor.userId && resource.ownerUserId === actor.userId) || Boolean(resource.orderId && actor.orderAccessIds?.includes(resource.orderId));
     return true;
   }
   return false;
