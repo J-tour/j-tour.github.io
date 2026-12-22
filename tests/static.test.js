@@ -22,11 +22,11 @@ test("J-TOUR brand site has Traditional Chinese, secure metadata and accessible 
   assert.match(html, /id="artists"/);
   assert.match(html, /id="updates"/);
   assert.match(html, /id="contact"/);
-  assert.match(html, /href="\\/about\\/"/);
-  assert.match(html, /href="\\/artists\\/"/);
-  assert.match(html, /href="\\/events\\/"/);
-  assert.match(html, /href="\\/guide\\/"/);
-  assert.match(html, /href="\\/contact\\/"/);
+  assert.ok(html.includes('href="/about/'));
+  assert.ok(html.includes('href="/artists/'));
+  assert.ok(html.includes('href="/events/'));
+  assert.ok(html.includes('href="/guide/'));
+  assert.ok(html.includes('href="/contact/'));
   assert.doesNotMatch(html, /購物袋|加入購物車|Shopify|商品結帳/);
   assert.doesNotMatch(html, /<script(?![^>]*src=)[^>]*>[\s\S]*?<\/script>/);
   assert.doesNotMatch(html, /\son[a-z]+\s*=/i);
@@ -70,8 +70,8 @@ test("all dedicated content pages have unique canonical URLs and shared navigati
     assert.match(html, /lang="zh-Hant"/, page + " language");
     assert.match(html, new RegExp('rel="canonical" href="https://www\\.j-tour\\.org/' + page + '/"'), page + " canonical");
     assert.match(html, /<main id="main" class="subpage">/, page + " main landmark");
-    assert.match(html, /href="\\/artists\\/"/, page + " shared navigation");
-    assert.match(html, /href="\\/contact\\/"/, page + " contact CTA");
+    assert.ok(html.includes('href="/artists/'));
+    assert.ok(html.includes('href="/contact/'));
     assert.match(html, /<title>[^<]+<\\/title>/, page + " title");
   }
 });
