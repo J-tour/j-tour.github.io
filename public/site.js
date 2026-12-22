@@ -20,3 +20,5 @@ document.addEventListener("keydown", event => {
 });
 const year = document.querySelector("#year");
 if (year) year.textContent = String(new Date().getFullYear());
+
+// Keep this page dependency-free; Vercel serves the built static artifact from dist/.
