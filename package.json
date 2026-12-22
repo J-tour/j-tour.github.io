@@ -1,7 +1,7 @@
 {
   "name": "j-tour.github.io",
   "version": "1.0.0",
-  "description": "J-TOUR street artist brand website and Support & Rewards prototype",
+  "description": "J-TOUR street artist brand website and Support & Rewards domain contracts",
   "private": true,
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory public",
