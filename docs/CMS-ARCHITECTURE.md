@@ -29,7 +29,7 @@ Target 5–30 named staff, artist and partner users. Cloudflare Zero Trust Free 
 - Static admin assets are served by the CMS Worker and require an active Access identity plus an active CMS user row.
 - D1 stores users and public content records.
 - R2 is deferred; no upload capability or bucket is provisioned.
-- Public content is exposed only through exact `GET /api/public/content`, returning published records and no user/owner fields. Access setup must bypass only this exact route; all admin routes remain protected.
+- Public content is exposed only through exact `GET /api/public/content`, returning published records and no user/owner fields. Access setup must bypass only this exact route; all admin routes remain protected. CORS is enabled only for this read-only endpoint. Admin API responses never expose cross-origin CORS headers, and mutations require same-origin requests with Fetch Metadata checks.
 - Proposed hostname `admin.j-tour.org` is not configured by this prototype.
 
 ## Editorial workflow
