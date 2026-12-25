@@ -43,7 +43,8 @@ async function serveAdminAssets(request, env) {
 }
 
 // Cross-origin access is read-only. Mutations are always same-origin to prevent CSRF.
-function safeOrigin(request, env) {
+function safeOrigin(request, env, publicReadOnly = false) {
+  if (!publicReadOnly) return {};
   const origin = request.headers.get("origin");
   if (!origin) return {};
   const allowed = new Set((env.ALLOWED_ORIGINS || "").split(",").map((v) => v.trim()).filter(Boolean));
@@ -142,7 +143,7 @@ async function updateRecord(request, db, user, collection, id) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    const headers = safeOrigin(request, env);
+    const headers = safeOrigin(request, env, url.pathname === "/api/public/content");
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     if (!env.DB) return json({ error: "database_not_configured" }, 503, headers);
