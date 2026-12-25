@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Local SQLite upgrade tests for the D1 migration chain.
+
+Uses only synthetic fixture records. Never opens or imports the supplied WordPress dump.
+Run from the repository root: python3 -m unittest cms.tests.migrations_test
+"""
+from pathlib import Path
+import sqlite3
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+MIGRATIONS = ROOT / "cms" / "migrations"
+
+
+def database():
+    connection = sqlite3.connect(":memory:")
+    connection.execute("PRAGMA foreign_keys = ON")
+    connection.executescript((MIGRATIONS / "0001_init.sql").read_text(encoding="utf-8"))
+    return connection
+
+
+class EditorialMigrationTests(unittest.TestCase):
+    def test_upgrade_preserves_existing_rows_and_constraints(self):
+        db = database()
+        db.execute("INSERT INTO cms_users(email, role) VALUES (?, ?)", ("artist@example.test", "artist"))
+        db.execute(
+            """INSERT INTO cms_artists
+            (source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order)
+            VALUES (101, 'synthetic-artist', 'Synthetic Artist', 'Artist EN', 'Bio', 'Bio EN', 'Jazz', 'Label', 'green', 'draft', 1, 4)"""
+        )
+        db.execute(
+            """INSERT INTO cms_partners
+            (source_wp_id, slug, name, name_en, description, description_en, website, status, owner_user_id, sort_order)
+            VALUES (201, 'synthetic-partner', 'Synthetic Partner', 'Partner EN', 'Description', 'Description EN', 'https://example.test', 'submitted', 1, 5)"""
+        )
+        db.execute(
+            """INSERT INTO cms_events
+            (source_wp_id, slug, title, title_en, event_date, location, location_en, map_url, description, description_en, status, sort_order)
+            VALUES (301, 'synthetic-event', 'Synthetic Event', 'Event EN', '2026-12-25', 'Hsinchu', 'Hsinchu EN', 'https://maps.example.test', 'Details', 'Details EN', 'published', 6)"""
+        )
+        db.commit()
+
+        migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+
+        artist = db.execute(
+            "SELECT source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order FROM cms_artists"
+        ).fetchone()
+        self.assertEqual(artist, (101, "synthetic-artist", "Synthetic Artist", "Artist EN", "Bio", "Bio EN", "Jazz", "Label", "green", "draft", 1, 4))
+        partner = db.execute("SELECT source_wp_id, slug, website, status, owner_user_id, sort_order FROM cms_partners").fetchone()
+        self.assertEqual(partner, (201, "synthetic-partner", "https://example.test", "submitted", 1, 5))
+        event = db.execute("SELECT source_wp_id, slug, title, event_date, location, status, sort_order FROM cms_events").fetchone()
+        self.assertEqual(event, (301, "synthetic-event", "Synthetic Event", "2026-12-25", "Hsinchu", "published", 6))
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+        expected_indexes = {
+            "idx_cms_artists_owner", "idx_cms_partners_owner",
+            "idx_cms_artists_public", "idx_cms_partners_public",
+            "idx_cms_events_public", "idx_cms_audit_record", "idx_cms_audit_actor",
+        }
+        actual_indexes = {
+            row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index'")
+        }
+        self.assertTrue(expected_indexes.issubset(actual_indexes))
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO cms_artists(slug, name, status) VALUES ('invalid', 'Invalid', 'not-a-state')")
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.execute(
+                "INSERT INTO cms_audit_log(actor_user_id, action, collection, record_id, from_status, to_status) VALUES (999, 'approve', 'artists', 1, 'submitted', 'approved')"
+            )
+
+    def test_failed_upgrade_rolls_back_all_ddl_and_data_changes(self):
+        db = database()
+        db.execute("INSERT INTO cms_users(email, role) VALUES ('artist@example.test', 'artist')")
+        db.execute("INSERT INTO cms_artists(slug, name, status, owner_user_id) VALUES ('keep-me', 'Keep Me', 'draft', 1)")
+        db.execute("CREATE TABLE migration_collision (id INTEGER)")
+        db.execute("CREATE INDEX idx_cms_artists_owner ON migration_collision(id)")
+        db.commit()
+
+        migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
+        with self.assertRaises(sqlite3.OperationalError):
+            db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+
+        self.assertEqual(db.execute("SELECT slug, status FROM cms_artists").fetchone(), ("keep-me", "draft"))
+        columns = {row[1] for row in db.execute("PRAGMA table_info(cms_artists)")}
+        self.assertIn("owner_user_id", columns)
+        self.assertNotIn("cms_artists_new", {
+            row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
+        })
+        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+
+    def test_fresh_schema_matches_migrated_status_and_audit_contract(self):
+        db = database()
+        schema = (ROOT / "cms" / "schema.sql").read_text(encoding="utf-8")
+        fresh = sqlite3.connect(":memory:")
+        fresh.execute("PRAGMA foreign_keys = ON")
+        fresh.executescript(schema)
+        migrated_tables = {
+            row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'cms_%'")
+        }
+        fresh_tables = {
+            row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'cms_%'")
+        }
+        self.assertEqual(migrated_tables, fresh_tables)
+        for table in ("cms_artists", "cms_partners", "cms_events"):
+            migrated_status = next(row[4] for row in db.execute(f"PRAGMA table_info({table})") if row[1] == "status")
+            fresh_status = next(row[4] for row in fresh.execute(f"PRAGMA table_info({table})") if row[1] == "status")
+            self.assertEqual(migrated_status, fresh_status)
+        self.assertEqual(
+            {row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='index'")},
+            {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index'")} | {"sqlite_autoindex_cms_audit_log_1", "sqlite_autoindex_cms_audit_log_2"},
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
