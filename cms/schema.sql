@@ -119,7 +119,8 @@ CREATE TABLE IF NOT EXISTS cms_pages (
   title TEXT NOT NULL,
   title_en TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','published','archived')),
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  revision INTEGER NOT NULL DEFAULT 0 CHECK (revision >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS cms_page_blocks (
