@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101b25">
+  <meta name="description" content="J-TOUR Support & Rewards 互動原型，使用示範資料測試支持、回饋品與藝人憑證管理流程。">
+  <title>Support & Rewards Demo｜J-TOUR</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="demo-ribbon"><span>DEMO ENVIRONMENT</span> 僅供介面與流程驗收・所有資料皆為假資料</div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="J-TOUR Support & Rewards 首頁"><strong>J-TOUR</strong><span>SUPPORT & REWARDS</span></a>
+    <nav class="main-nav" aria-label="主要導覽">
+      <a href="#support" data-nav="support">支持專區</a><a href="#artist" data-nav="artist">藝人中心</a><a href="#admin" data-nav="admin">管理後台</a>
+    </nav>
+    <label class="role-picker">測試身分<select id="role-select" aria-label="切換測試身分">
+      <option value="supporter">支持者 Supporter</option><option value="artist">藝人 Artist</option><option value="operations">營運 Operations</option><option value="finance">財務 Finance Admin</option><option value="super">最高管理員 Super Admin</option>
+    </select></label>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow">A LITTLE SUPPORT, A BIGGER STAGE</p><h1>讓每一份支持，<em>成為下一場演出。</em></h1><p class="hero-lead">J-TOUR Support & Rewards 將支持、回饋與藝人營運整合在同一個地方。這是可操作的流程原型，所有交易與憑證均為示範資料。</p><div class="hero-actions"><a class="btn btn-primary" href="#support">探索支持方案 <span>↗</span></a><a class="quiet-link" href="#artist">查看藝人中心</a></div></div>
+      <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="orbit"></div><div class="ticket"><small>J-TOUR / LIVE</small><b>SUPPORT<br>THE ART</b><span>GOOD THINGS<br>HAPPEN TOGETHER</span></div><div class="hero-note">INDEPENDENT<br>ARTISTS NETWORK</div></div>
+    </section>
+    <div class="notice"><span class="notice-dot"></span><strong>測試模式已啟用</strong><span>不會建立真實訂單、不會收款、不會上傳文件或寄送通知。</span></div>
+    <section class="section" id="support" data-section="support">
+      <div class="section-head"><div><p class="eyebrow">01 / SUPPORT THE JOURNEY</p><h2>選擇你的支持方式</h2></div><div class="currency-control"><label for="currency-select">顯示幣別</label><select id="currency-select"><option value="TWD">TWD 新臺幣</option><option value="JPY">JPY 日圓</option><option value="USD">USD 美元</option><option value="EUR">EUR 歐元</option><option value="KRW">KRW 韓元</option><option value="HKD">HKD 港幣</option></select></div></div>
+      <div class="support-layout">
+        <div class="tier-grid">
+          <article class="tier-card featured"><span class="tag">MOST LOVED</span><p class="tier-type">自由支持</p><h3>讓創作繼續發生</h3><p class="tier-desc">不指定回饋品，讓 J-TOUR 將資源投入藝人支持與平台營運。</p><div class="price"><b data-price="500">NT$500</b><small>一次性支持・無指定回饋</small></div><button class="btn btn-primary add-tier" data-id="open">加入支持清單 <span>＋</span></button></article>
+          <article class="tier-card"><span class="tag tag-muted">ARTIST SUPPORT</span><p class="tier-type">指定藝人支持</p><h3>支持一位表演者</h3><p class="tier-desc">將支持意向指定給示範藝人，款項先列為待分配，不會自動撥款。</p><div class="price"><b data-price="1000">NT$1,000</b><small>支持方案・電子感謝卡</small></div><button class="btn btn-outline add-tier" data-id="artist">加入支持清單 <span>＋</span></button></article>
+          <article class="tier-card"><span class="tag tag-muted">REWARD INCLUDED</span><p class="tier-type">支持並取得回饋</p><h3>限定紀念包</h3><p class="tier-desc">以指定支持金額取得 J-TOUR 示範回饋品，數量與寄送資訊僅供流程測試。</p><div class="price"><b data-price="1500">NT$1,500</b><small>含示範回饋品・不含實際寄送</small></div><button class="btn btn-outline add-tier" data-id="pack">加入支持清單 <span>＋</span></button></article>
+        </div>
+        <aside class="basket" aria-label="支持清單"><div class="basket-head"><div><p class="eyebrow">YOUR SELECTION</p><h3>支持清單 <span id="basket-count">0</span></h3></div><span class="basket-icon">↗</span></div><div id="basket-items" class="basket-items"><p class="empty-state">目前還沒有選擇方案。<br>從左側挑選一份支持開始。</p></div><div class="basket-total"><span>顯示金額合計</span><strong id="basket-total">NT$0</strong></div><p class="basket-footnote">顯示幣別僅供介面預覽，非實際扣款或結算幣別。</p><button id="checkout-button" class="btn btn-primary full" disabled>模擬前往確認 <span>→</span></button><div id="checkout-result" class="inline-result" role="status" aria-live="polite"></div></aside>
+      </div>
+    </section>
+    <section class="section artist-section" id="artist" data-section="artist">
+      <div class="section-head"><div><p class="eyebrow">02 / ARTIST SPACE</p><h2>藝人中心</h2><p class="section-sub">管理個人資料與展演憑證，重要期限不再錯過。</p></div><span class="demo-chip">登入身分：示範藝人 林小舞</span></div>
+      <div class="artist-grid">
+        <article class="profile-card"><div class="avatar">林</div><div><p class="eyebrow">ARTIST PROFILE / DEMO</p><h3>林小舞 <span class="verified">示範帳號</span></h3><p>街頭音樂・人聲演出</p><div class="profile-meta"><span>臺灣・新竹</span><span>加入 J-TOUR：2025</span></div></div><button class="text-button" id="edit-profile">編輯資料 ↗</button></article>
+        <article class="credential-panel"><div class="panel-title"><div><p class="eyebrow">MY CREDENTIALS</p><h3>我的展演憑證</h3></div><button class="btn btn-outline btn-small" id="add-credential">＋ 新增憑證</button></div><div id="credential-list" class="credential-list"></div><div class="reminder-legend"><span><i class="red"></i>即將到期／逾期</span><span><i class="yellow"></i>需要留意</span><span><i class="green"></i>有效</span></div></article>
+      </div>
+      <form id="credential-form" class="credential-form" hidden>
+        <div class="form-title"><div><p class="eyebrow">CREDENTIAL EDITOR / DEMO</p><h3 id="credential-form-title">新增憑證</h3></div><button type="button" class="icon-button" id="close-credential" aria-label="關閉">×</button></div>
+        <div class="form-grid"><label>憑證名稱<input id="cred-name" required placeholder="例如：新竹市街頭藝人證"></label><label>核發機關<input id="cred-authority" placeholder="例如：新竹市文化局"></label><label>核發日期<input id="cred-issued" type="date"></label><label>有效期限<input id="cred-expiry" type="date" required></label><label>目前狀態<select id="cred-status"><option>已核發</option><option>申請中</option><option>待補件</option></select></label><label>備註<input id="cred-note" placeholder="選填"></label></div><p class="form-hint">原型僅儲存本頁記憶體中的文字資料；不會上傳真實證件檔案。</p><button class="btn btn-primary" type="submit">儲存示範憑證</button><span id="credential-feedback" role="status"></span>
+      </form>
+    </section>
+    <section class="section admin-section" id="admin" data-section="admin">
+      <div class="section-head"><div><p class="eyebrow">03 / OPERATIONS CONSOLE</p><h2>營運管理總覽</h2><p class="section-sub">從支持紀錄到憑證效期，在同一個後台掌握營運狀況。</p></div><span class="demo-chip">ADMIN / DEMO DATA</span></div>
+      <div class="admin-stats"><article data-access="finance super"><span>本月支持金額</span><strong>NT$ 86,500</strong><small>示範數據・非真實營收</small></article><article data-access="finance super"><span>待處理支持</span><strong>12</strong><small>含待確認與待分配</small></article><article data-access="operations finance super"><span>合作藝人</span><strong>28</strong><small>示範帳號數</small></article><article class="stat-alert" data-access="operations super"><span>憑證需要處理</span><strong id="admin-expiring">3</strong><small>到期提醒與逾期項目</small></article></div>
+      <div class="admin-columns"><article class="admin-panel" data-access="operations super"><div class="panel-title"><div><p class="eyebrow">CREDENTIAL WATCH</p><h3>憑證效期追蹤</h3></div><span class="mini-status">即時示範</span></div><div id="admin-credentials" class="admin-list"></div></article><article class="admin-panel" data-access="finance super"><div class="panel-title"><div><p class="eyebrow">RECENT SUPPORT</p><h3>近期支持紀錄</h3></div><span class="mini-status">假資料</span></div><div class="admin-list"><div class="admin-row"><span class="initial">陳</span><div><b>陳同學</b><small>指定藝人支持・待分配</small></div><strong>NT$ 1,000</strong></div><div class="admin-row"><span class="initial">A</span><div><b>Alex M.</b><small>自由支持・已確認</small></div><strong>NT$ 500</strong></div><div class="admin-row"><span class="initial">王</span><div><b>王小姐</b><small>限定紀念包・待確認</small></div><strong>NT$ 1,500</strong></div></div></article></div>
+      <div class="permission-note"><span>權限說明</span><p id="permission-copy">支持者僅能瀏覽支持方案及管理自己的支持清單。</p></div>
+    </section>
+  </main>
+  <footer><a class="brand" href="#home"><strong>J-TOUR</strong><span>SUPPORT & REWARDS</span></a><span>Prototype v0.1 · Mock data only</span><a href="#home">回到頁首 ↑</a></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
