@@ -56,3 +56,10 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 - The local-only WordPress importer is dry-run-first and allowlist-only; pages and media are intentionally deferred.
 - Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
 - CSRF/origin hardening and workflow audit logging are implemented. Remaining production blockers include user lifecycle management, media uploads, pagination, relationship checks, rate limiting, D1 integration tests and real Cloudflare Access E2E.
+
+
+### Fixed-key pages and public API
+
+Migration `0006_pages_and_typed_blocks.sql` adds the four approved page keys (`home`, `about`, `events`, `booking`) and ordered typed blocks. Supported block types are section headings, plain text and a closed set of dynamic content renderers. The schema rejects arbitrary Elementor widget types and unknown dynamic block identifiers. Raw Elementor HTML/JSON is never rendered or returned by the public API.
+
+The public `GET /api/public/content` contract is version 2 and includes only published pages and their typed blocks, alongside the published artists, events and partners. Draft pages and internal ownership/status fields are excluded. Page editing/import and media attachment handling remain separate follow-up work.
