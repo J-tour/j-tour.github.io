@@ -1,0 +1,76 @@
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "cms" / "importer"))
+import wp_import
+
+
+class WordPressImporterTests(unittest.TestCase):
+    def test_parser_handles_escaped_delimiters_and_semicolons_in_strings(self):
+        sql = """INSERT INTO \`wp_posts\` (\`ID\`,\`post_title\`,\`post_type\`,\`post_status\`) VALUES
+        (1,'A, title (with); punctuation','jt_member','publish'),
+        (2,'Escaped \\\\'quote\\\\'','page','draft');"""
+        rows = wp_import.parse_insert_rows(sql, "wp_posts")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0]["post_title"], "A, title (with); punctuation")
+        self.assertEqual(rows[1]["post_title"], "Escaped 'quote'")
+
+    def test_only_allowlisted_source_tables_are_accepted(self):
+        with self.assertRaises(wp_import.SafeImportError):
+            wp_import.parse_insert_rows("SELECT * FROM wp_users", "wp_users")
+
+    def test_normalization_maps_custom_types_and_keeps_imports_as_drafts(self):
+        posts = [
+            {"ID": "11", "post_type": "jt_member", "post_status": "publish", "post_title": "<b>Artist</b>", "post_name": "artist", "post_content": "<p>Bio</p><script>secret()</script>", "menu_order": "2"},
+            {"ID": "12", "post_type": "jt_event", "post_status": "publish", "post_title": "Event", "post_name": "event", "post_content": "", "menu_order": "0"},
+            {"ID": "13", "post_type": "jt_partner", "post_status": "publish", "post_title": "Partner", "post_name": "partner", "post_content": "Partner details", "menu_order": "1"},
+            {"ID": "14", "post_type": "jt_event", "post_status": "publish", "post_title": "Bad date", "post_name": "bad-date", "post_content": "", "menu_order": "0"},
+            {"ID": "15", "post_type": "page", "post_status": "publish", "post_title": "Page", "post_name": "page", "post_content": "", "menu_order": "0"},
+        ]
+        metadata = [
+            {"post_id": "11", "meta_key": "jt_bio", "meta_value": "<p>Artist bio</p>"},
+            {"post_id": "12", "meta_key": "jt_event_date", "meta_value": "2026-12-25"},
+            {"post_id": "12", "meta_key": "jt_map", "meta_value": "javascript:alert(1)"},
+            {"post_id": "13", "meta_key": "jt_url", "meta_value": "https://example.test"},
+            {"post_id": "14", "meta_key": "jt_event_date", "meta_value": "tomorrow"},
+            {"post_id": "11", "meta_key": "_elementor_data", "meta_value": "must not be used"},
+        ]
+        records, report = wp_import.normalize_records(posts, metadata)
+        self.assertEqual(report["eligible"], {"artists": 1, "events": 1, "partners": 1})
+        self.assertEqual(report["invalid_total"], 1)
+        self.assertEqual(report["skipped_total"], 1)
+        self.assertEqual(records["artists"][0]["bio"], "Artist bio")
+        self.assertEqual(records["artists"][0]["status"], "draft")
+        self.assertEqual(records["events"][0]["map_url"], "")
+        self.assertEqual(records["partners"][0]["website"], "https://example.test")
+
+    def test_sqlite_apply_is_idempotent_and_does_not_publish(self):
+        records = {
+            "artists": [{"source_wp_id": 101, "slug": "artist", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
+            "events": [],
+            "partners": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "cms.sqlite"
+            db = sqlite3.connect(database)
+            db.executescript((ROOT / "cms" / "schema.sql").read_text(encoding="utf-8"))
+            db.close()
+            wp_import.apply_sqlite(database, records)
+            wp_import.apply_sqlite(database, records)
+            db = sqlite3.connect(database)
+            row = db.execute("SELECT source_wp_id, status, name FROM cms_artists").fetchone()
+            count = db.execute("SELECT COUNT(*) FROM cms_artists").fetchone()[0]
+            db.close()
+        self.assertEqual(row, (101, "draft", "Artist"))
+        self.assertEqual(count, 1)
+
+    def test_html_content_is_text_only(self):
+        self.assertEqual(wp_import.clean_text("<p>Hello</p><script>bad()</script><p>World</p>"), "Hello\nWorld")
+
+
+if __name__ == "__main__":
+    unittest.main()
