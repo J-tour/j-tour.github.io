@@ -100,6 +100,92 @@ test("public API returns only published fixed-key pages and typed blocks", async
   assert.equal(JSON.stringify(data).includes("status"), false);
 });
 
+function pageApiDB(role = "editor", status = "draft", revision = 3) {
+  const batches = [];
+  const db = {
+    batches,
+    prepare(sql) {
+      return {
+        sql,
+        values: [],
+        bind(...values) { this.values = values; return this; },
+        async first() {
+          if (sql.includes("FROM cms_users")) return { id: 9, email: "editor@example.test", role, active: 1 };
+          if (sql.includes("FROM cms_pages")) return { id: 44, status, revision, slug: "about" };
+          return null;
+        },
+        async all() { return { results: [] }; },
+      };
+    },
+    async batch(statements) {
+      batches.push(statements);
+      return statements.map((_, index) => index === 0 ? { meta: { changes: 1 } } : { meta: { changes: 1 } });
+    },
+  };
+  return db;
+}
+
+test("external roles cannot list fixed-key CMS pages", async () => {
+  const db = {
+    prepare(sql) {
+      return { bind() { return this; }, async first() { return { id: 7, email: "artist@example.test", role: "artist", active: 1 }; }, async all() { return { results: [] }; } };
+    },
+  };
+  const response = await worker.fetch(new Request("https://admin.example.test/api/pages"), { DB: db }, ctx);
+  assert.equal(response.status, 403);
+});
+
+test("page editor rejects unknown block types and unsafe fields", async () => {
+  const db = pageApiDB();
+  const request = new Request("https://admin.example.test/api/pages/about", {
+    method: "PATCH",
+    headers: { origin: "https://admin.example.test", "content-type": "application/json" },
+    body: JSON.stringify({ blocks: [{ block_type: "dynamic", dynamic_type: "unknown_widget" }] }),
+  });
+  const response = await worker.fetch(request, { DB: db }, { access: { async getIdentity() { return { email: "editor@example.test" }; } } });
+  assert.equal(response.status, 400);
+  assert.equal(db.batches.length, 0);
+});
+
+test("page editor updates blocks with revision compare-and-set and audit", async () => {
+  const db = pageApiDB("editor", "draft", 3);
+  const request = new Request("https://admin.example.test/api/pages/about", {
+    method: "PATCH",
+    headers: { origin: "https://admin.example.test", "content-type": "application/json" },
+    body: JSON.stringify({ title: "關於我們", blocks: [{ block_type: "section_heading", heading_zh: "我們的堅持", heading_en: "What we stand for", alignment: "left" }] }),
+  });
+  const response = await worker.fetch(request, { DB: db }, { access: { async getIdentity() { return { email: "editor@example.test" }; } } });
+  assert.equal(response.status, 200);
+  assert.equal(db.batches.length, 1);
+  assert.match(db.batches[0][0].sql, /revision = \?/);
+  assert.ok(db.batches[0].some((statement) => statement.sql.includes("cms_page_audit_log")));
+});
+
+test("page workflow permits editor submission and writes audit atomically", async () => {
+  const db = pageApiDB("editor", "draft", 1);
+  const request = new Request("https://admin.example.test/api/pages/about/workflow", {
+    method: "POST",
+    headers: { origin: "https://admin.example.test", "content-type": "application/json" },
+    body: JSON.stringify({ action: "submit" }),
+  });
+  const response = await worker.fetch(request, { DB: db }, { access: { async getIdentity() { return { email: "editor@example.test" }; } } });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true, status: "submitted" });
+  assert.equal(db.batches.length, 1);
+  assert.ok(db.batches[0][1].sql.includes("cms_page_audit_log"));
+});
+
+test("reviewer cannot edit page content", async () => {
+  const db = pageApiDB("reviewer", "draft", 1);
+  const request = new Request("https://admin.example.test/api/pages/about", {
+    method: "PATCH",
+    headers: { origin: "https://admin.example.test", "content-type": "application/json" },
+    body: JSON.stringify({ title: "Not allowed" }),
+  });
+  const response = await worker.fetch(request, { DB: db }, { access: { async getIdentity() { return { email: "editor@example.test" }; } } });
+  assert.equal(response.status, 403);
+});
+
 test("oversized PATCH body is rejected", async () => {
   const request = new Request("https://admin.example.test/api/artists/10", {
     method: "PATCH",
