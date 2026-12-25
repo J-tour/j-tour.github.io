@@ -240,7 +240,12 @@ def apply_sqlite(database, records, source_name):
                 for record in records[collection]:
                     before_row = db.execute(snapshot_select, (record["source_wp_id"],)).fetchone()
                     before = dict(before_row) if before_row else None
-                    db.execute(query, [record.get(column, "") for column in columns])
+                    write_record = dict(record)
+                    if before is not None:
+                        content_fields = [column for column in columns if column not in {"source_wp_id", "status"}]
+                        changed_content = any(before.get(column) != write_record.get(column, "") for column in content_fields)
+                        write_record["status"] = "draft" if changed_content else before["status"]
+                    db.execute(query, [write_record.get(column, "") for column in columns])
                     after = dict(db.execute(snapshot_select, (record["source_wp_id"],)).fetchone())
                     operation = "updated" if before is not None else "inserted"
                     counts[operation] += 1
