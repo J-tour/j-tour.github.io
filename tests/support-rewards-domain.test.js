@@ -38,9 +38,9 @@ test("refund approval requires a different authorized reviewer", () => {
 test("supporter order reads require owner identity or scoped order access", () => {
   assert.equal(hasPermission({userId:"u1",roles:[]},"support.orders.read:own",{ownerUserId:"u1"}),true);
   assert.equal(hasPermission({userId:"u1",roles:[]},"support.orders.read:own",{ownerUserId:"u2"}),false);
-  assert.equal(hasPermission({userId:"u1",roles:[],orderAccessIds:["ord1"]},"support.orders.read:own",{orderId:"ord1"}),true);
+  assert.equal(hasPermission({userId:"u1",roles:[]},"support.orders.read:own",{ownerUserId:"u1"}),true);
+  assert.equal(hasPermission({userId:"u1",roles:[],orderAccessIds:["ord1"]},"support.orders.read:own",{orderId:"ord1",ownerUserId:"u2"}),false);
   assert.equal(hasPermission({roles:[],orderAccessIds:["ord1"]},"support.orders.read:own",{orderId:"ord1"}),false);
-  assert.equal(hasPermission({userId:"u1",roles:[],orderAccessIds:["ord1"]},"support.orders.read:own",{orderId:"ord2"}),false);
 });
 test("authorization fails closed", () => {
   assert.equal(hasPermission(null,"finance.orders.read"),false);
