@@ -47,6 +47,7 @@ CREATE TABLE IF NOT EXISTS cms_events (
   title TEXT NOT NULL,
   title_en TEXT NOT NULL DEFAULT '',
   event_date TEXT NOT NULL DEFAULT '',
+  event_time TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
   location_en TEXT NOT NULL DEFAULT '',
   map_url TEXT NOT NULL DEFAULT '',
