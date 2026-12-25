@@ -192,6 +192,7 @@ async function load(section = current) {
   notice.textContent = "載入中…";
   records.replaceChildren();
   document.querySelectorAll("[data-section]").forEach((button) => button.classList.toggle("active", button.dataset.section === section));
+  document.querySelector("#pages-nav")?.classList.remove("active");
   try {
     const response = await fetch(config.endpoint, { credentials: "same-origin", headers: { accept: "application/json" } });
     if (!response.ok) throw new Error(response.status === 401 ? "請先完成 Cloudflare Access 登入。" : `讀取失敗（${response.status}）`);
@@ -315,7 +316,7 @@ function renderPageEditor(page, card) {
   save.type = "submit";
   const cancel = node("button", "cancel", "取消");
   cancel.type = "button";
-  cancel.addEventListener("click", () => renderPage(page));
+  cancel.addEventListener("click", () => loadPages());
   actions.append(save, cancel);
   form.append(actions);
   form.addEventListener("submit", async (event) => {
