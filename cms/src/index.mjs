@@ -104,7 +104,7 @@ async function listCollection(db, user, collection) {
 
 async function updateRecord(request, db, user, collection, id) {
   const config = COLLECTIONS[collection];
-  if (!config || !/^\\d+$/.test(id)) return json({ error: "not_found" }, 404);
+  if (!config || !/^\d+$/.test(id)) return json({ error: "not_found" }, 404);
   const record = await db.prepare(`SELECT id, owner_user_id FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   if (!canUpdateRecord(user, collection, record)) return json({ error: "forbidden" }, 403);
@@ -159,11 +159,11 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/me") {
       return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
     }
-    if (request.method === "GET" && /^\\/api\\/(artists|partners|events)$/.test(url.pathname)) {
+    if (request.method === "GET" && /^\/api\/(artists|partners|events)$/.test(url.pathname)) {
       const collection = url.pathname.split("/")[2];
       return listCollection(env.DB, user, collection);
     }
-    const match = url.pathname.match(/^\\/api\\/(artists|partners)\\/(\\d+)$/);
+    const match = url.pathname.match(/^\/api\/(artists|partners)\/(\d+)$/);
     if (request.method === "PATCH" && match) {
       if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
       return updateRecord(request, env.DB, user, match[1], match[2]);
