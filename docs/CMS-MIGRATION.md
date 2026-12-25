@@ -99,3 +99,8 @@ The default is report-only. A local SQLite apply requires both `--apply` and `--
 ## Page mapping boundary
 
 Migration `0006_pages_and_typed_blocks.sql` creates fixed-key page records and typed blocks. The currently identified J-TOUR source widgets map conceptually to section headings, plain text, and the closed dynamic block allowlist. The home page's untyped custom widget is intentionally excluded. This migration does not import Elementor JSON, arbitrary HTML, images or gallery data; page records remain absent until content conversion and media rights checks are completed.
+
+
+## Page authoring and workflow
+
+Migration `0006_pages_and_typed_blocks.sql` seeds four fixed page keys and adds a revision counter for optimistic concurrency. Migration `0007_page_audit.sql` adds page-specific audit records. The admin page editor supports typed section headings, plain-text blocks, and the allowlisted dynamic blocks; content remains draft until submitted, reviewed and explicitly published. No Elementor raw JSON or media files are imported.
