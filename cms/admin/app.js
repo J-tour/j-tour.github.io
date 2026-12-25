@@ -208,9 +208,155 @@ try {
   const response = await fetch("/api/me", { credentials: "same-origin" });
   if (!response.ok) throw new Error("登入未完成或帳號尚未啟用。");
   currentUser = await response.json();
-  identity.textContent = `${currentUser.email} · ${currentUser.role}`;
+  identity.textContent = `${currentUser.email} · ${roleLabels[currentUser.role] || currentUser.role}`;
+  const adminNav = document.querySelector("#users-nav");
+  if (adminNav) adminNav.hidden = currentUser.role !== "super_admin";
+  const adminLabel = document.querySelector("#admin-menu-label");
+  if (adminLabel) adminLabel.hidden = currentUser.role !== "super_admin";
   await load();
 } catch (error) {
   identity.textContent = "尚未登入";
   notice.textContent = error.message;
 }
+
+
+const roleLabels = {
+  super_admin: "最高管理員", content_admin: "內容管理員", editor: "編輯者",
+  reviewer: "審核者", artist: "藝人", partner: "合作夥伴",
+};
+const manageableRoles = ["content_admin", "editor", "reviewer", "artist", "partner"];
+
+async function apiJson(url, options = {}) {
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    headers: { accept: "application/json", ...(options.body ? { "content-type": "application/json" } : {}), ...options.headers },
+    ...options,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || `操作失敗（${response.status}）`);
+  return data;
+}
+
+function roleSelect(selected, disabled = false) {
+  const select = node("select", "role-select");
+  for (const role of ["super_admin", ...manageableRoles]) {
+    const option = node("option", "", roleLabels[role]);
+    option.value = role;
+    option.selected = role === selected;
+    select.append(option);
+  }
+  select.disabled = disabled;
+  return select;
+}
+
+async function loadUsers() {
+  current = "users";
+  heading.textContent = "使用者管理";
+  notice.textContent = "載入使用者與稽核紀錄中…";
+  records.replaceChildren();
+  document.querySelectorAll("[data-section]").forEach((button) => button.classList.remove("active"));
+  document.querySelector("#users-nav")?.classList.add("active");
+  try {
+    const [userData, auditData] = await Promise.all([
+      apiJson("/api/admin/users"),
+      apiJson("/api/admin/user-audit"),
+    ]);
+    notice.textContent = `共 ${userData.items.length} 個帳號 · 顯示最近 ${auditData.items.length} 筆管理紀錄`;
+
+    const createPanel = node("section", "admin-panel");
+    createPanel.append(node("h2", "", "新增使用者"));
+    const form = node("form", "user-create-form");
+    const emailLabel = node("label", "field");
+    emailLabel.append(node("span", "", "電子郵件"));
+    const email = node("input");
+    email.type = "email";
+    email.name = "email";
+    email.required = true;
+    email.maxLength = 254;
+    email.autocomplete = "off";
+    email.placeholder = "name@example.com";
+    emailLabel.append(email);
+    const roleLabel = node("label", "field");
+    roleLabel.append(node("span", "", "初始角色"));
+    const role = roleSelect("artist");
+    role.name = "role";
+    roleLabel.append(role);
+    const submit = node("button", "save", "建立帳號");
+    submit.type = "submit";
+    form.append(emailLabel, roleLabel, submit);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      submit.disabled = true;
+      try {
+        await apiJson("/api/admin/users", { method: "POST", body: JSON.stringify({ email: email.value.trim(), role: role.value }) });
+        await loadUsers();
+      } catch (error) {
+        notice.textContent = error.message;
+        submit.disabled = false;
+      }
+    });
+    createPanel.append(form, node("p", "help-text", "帳號須先由 Cloudflare Access 授權；此處只建立 CMS 角色，不會寄送邀請或建立登入憑證。"));
+    records.append(createPanel);
+
+    const userPanel = node("section", "admin-panel");
+    userPanel.append(node("h2", "", "現有帳號"));
+    if (!userData.items.length) userPanel.append(node("p", "empty", "尚無已建立的帳號。"));
+    for (const user of userData.items) {
+      const row = node("article", "user-row");
+      const identityBlock = node("div", "user-identity");
+      identityBlock.append(node("strong", "", user.email));
+      identityBlock.append(node("span", "user-meta", `#${user.id} · 建立於 ${user.created_at}`));
+      const controls = node("div", "user-controls");
+      const isSelf = Number(user.id) === Number(currentUser.id);
+      const select = roleSelect(user.role, isSelf);
+      const activeLabel = node("label", "active-control");
+      const active = node("input");
+      active.type = "checkbox";
+      active.checked = user.active === 1;
+      active.disabled = isSelf;
+      activeLabel.append(active, node("span", "", active.checked ? "啟用" : "已停用"));
+      active.addEventListener("change", () => { activeLabel.lastChild.textContent = active.checked ? "啟用" : "已停用"; });
+      const save = node("button", "save", "儲存");
+      save.type = "button";
+      save.disabled = isSelf;
+      save.addEventListener("click", async () => {
+        save.disabled = true;
+        try {
+          await apiJson(`/api/admin/users/${user.id}`, {
+            method: "PATCH",
+            body: JSON.stringify({ role: select.value, active: active.checked }),
+          });
+          await loadUsers();
+        } catch (error) {
+          notice.textContent = error.message;
+          save.disabled = false;
+        }
+      });
+      controls.append(select, activeLabel, save);
+      if (isSelf) controls.append(node("span", "help-text", "目前登入帳號不可自行修改"));
+      row.append(identityBlock, controls);
+      userPanel.append(row);
+    }
+    records.append(userPanel);
+
+    const auditPanel = node("section", "admin-panel");
+    auditPanel.append(node("h2", "", "使用者管理稽核紀錄"));
+    if (!auditData.items.length) auditPanel.append(node("p", "empty", "尚無管理紀錄。"));
+    const actionNames = { provision: "建立帳號", update: "修改帳號" };
+    for (const entry of auditData.items) {
+      const line = node("div", "user-audit-entry");
+      const detail = entry.action === "provision"
+        ? `建立為「${roleLabels[entry.to_role] || entry.to_role}」`
+        : `角色 ${roleLabels[entry.from_role] || entry.from_role} → ${roleLabels[entry.to_role] || entry.to_role}；狀態 ${entry.from_active ? "啟用" : "停用"} → ${entry.to_active ? "啟用" : "停用"}`;
+      line.append(node("strong", "", `${actionNames[entry.action] || entry.action} · ${entry.subject_email}`));
+      line.append(node("span", "user-meta", `${entry.created_at} · 操作者 ${entry.actor_email} · ${detail}`));
+      auditPanel.append(line);
+    }
+    records.append(auditPanel);
+  } catch (error) {
+    notice.textContent = error.message;
+    records.append(node("p", "empty", "無法載入使用者管理資料。"));
+  }
+}
+
+document.querySelector("#users-nav")?.addEventListener("click", loadUsers);
