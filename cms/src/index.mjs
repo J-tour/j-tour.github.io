@@ -9,7 +9,7 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 const COLLECTIONS = {
   artists: {
     table: "cms_artists",
-    fields: "id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id",
+    fields: "id, slug, name, name_en, bio, bio_en, focus, label, accent, status",
     publicFields: "id, slug, name, name_en, bio, bio_en, focus, label, accent",
   },
   partners: {
