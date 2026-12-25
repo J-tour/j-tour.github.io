@@ -124,6 +124,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + event_migration + "\nCOMMIT;")
         import_migration = (MIGRATIONS / "0005_import_batches.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + import_migration + "\nCOMMIT;")
+        pages_migration = (MIGRATIONS / "0006_pages_and_typed_blocks.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + pages_migration + "\nCOMMIT;")
         user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
         self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
 
