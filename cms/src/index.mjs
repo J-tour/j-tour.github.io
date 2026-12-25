@@ -378,7 +378,7 @@ export default {
       if (!PAGE_READ_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
       return listPages(env.DB);
     }
-    const pageAuditMatch = url.pathname.match(/^\\/api\\/pages\\/([a-z-]+)\\/audit$/);
+    const pageAuditMatch = url.pathname.match(/^\/api\/pages\/([a-z-]+)\/audit$/);
     if (pageAuditMatch && request.method === "GET") {
       if (!PAGE_REVIEW_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
       if (!PAGE_KEYS.has(pageAuditMatch[1])) return json({ error: "not_found" }, 404);
@@ -386,7 +386,7 @@ export default {
       if (!page) return json({ error: "not_found" }, 404);
       return readPageAudit(env.DB, page);
     }
-    const pageMatch = url.pathname.match(/^\\/api\\/pages\\/([a-z-]+)(?:\\/workflow)?$/);
+    const pageMatch = url.pathname.match(/^\/api\/pages\/([a-z-]+)(?:\/workflow)?$/);
     if (pageMatch && request.method === "PATCH" && !url.pathname.endsWith("/workflow")) {
       if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
       return updatePage(request, env.DB, user, pageMatch[1]);
