@@ -11,14 +11,14 @@ The supplied file is a compressed MySQL 8.4 WordPress SQL export. The posts tabl
 The post metadata includes J-TOUR-specific keys such as:
 
 - Artist: `jt_bio`, `jt_bio_en`, `jt_focus`, `jt_label`, `jt_accent`
-- Event: `jt_event_date`, `jt_date`, `jt_title_en`, `jt_location`, `jt_location_en`, `jt_map`, `jt_upcoming`
+- Event: `jt_event_date`, `jt_date` (mapped to `event_time`), `jt_title_en`, `jt_location`, `jt_location_en`, `jt_map`, `jt_upcoming`
 - Other metadata includes WordPress core fields, attachment metadata, Elementor data, and plugin-specific values. These must not be imported by default.
 
 ## Allowlist
 
 1. Published `jt_member` posts → Artists.
 2. Published `jt_event` posts → Events.
-3. Published `jt_partner` posts → Partners, after explicit partner-field mapping.
+3. Published `jt_partner` posts → Partners, mapping `jt_url`, `jt_caption`, and `jt_caption_en`.
 4. Specifically approved published `page` posts → structured page sections.
 5. `attachment` posts → a media manifest only when actual binary files are available, rights are confirmed, and alt text is reviewed.
 
@@ -36,7 +36,7 @@ The raw SQL dump must remain outside Git and must never be exposed through an im
 
 ### Verified source inventory (uploaded export)
 
-The inspected export contains 95 WordPress post rows: 6 published `jt_member`, 4 published `jt_event`, 1 published `jt_partner`, 5 published `page`, 41 inherited attachments, plus system records and revisions. The current importer handles only the three J-TOUR custom post types. Published pages remain excluded until their individual page-to-block mappings are approved; attachment rows are metadata only and no media bytes were included in this SQL archive.
+The inspected export contains 95 WordPress post rows: 6 published `jt_member`, 4 published `jt_event`, 1 published `jt_partner`, 5 published `page`, 41 inherited attachments, plus system records and revisions. The current importer handles only the three J-TOUR custom post types and preserves the event time label in `event_time`. Published pages remain excluded until their individual page-to-block mappings are approved; attachment rows are metadata only and no media bytes were included in this SQL archive.
 
 ## Transform rules
 
