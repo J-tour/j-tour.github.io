@@ -135,3 +135,51 @@ test("artist cannot update a record owned by another account", async () => {
   const response = await worker.fetch(request, { DB: db }, otherCtx);
   assert.equal(response.status, 404);
 });
+
+
+test("Access identity provider errors fail closed as 401", async () => {
+  const brokenCtx = { access: { async getIdentity() { throw new Error("identity unavailable"); } } };
+  const response = await worker.fetch(new Request("https://admin.example.test/api/me"), { DB: fakeDB() }, brokenCtx);
+  assert.equal(response.status, 401);
+});
+
+test("cross-origin PATCH is rejected even for an authenticated user", async () => {
+  const request = new Request("https://admin.example.test/api/artists/10", {
+    method: "PATCH",
+    headers: {
+      origin: "https://www.j-tour.org",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ bio: "Cross-origin change" }),
+  });
+  const response = await worker.fetch(request, {
+    DB: fakeDB(),
+    ALLOWED_ORIGINS: "https://www.j-tour.org",
+  }, ctx);
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "cross_origin_forbidden" });
+});
+
+test("same-site but cross-origin PATCH is rejected using Fetch Metadata", async () => {
+  const request = new Request("https://admin.example.test/api/artists/10", {
+    method: "PATCH",
+    headers: {
+      "sec-fetch-site": "same-site",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ bio: "Sibling-origin change" }),
+  });
+  const response = await worker.fetch(request, { DB: fakeDB() }, ctx);
+  assert.equal(response.status, 403);
+});
+
+test("public CORS policy never advertises cross-origin mutation methods", async () => {
+  const response = await worker.fetch(new Request("https://admin.example.test/api/public/content", {
+    headers: { origin: "https://www.j-tour.org" },
+  }), {
+    DB: fakeDB(),
+    ALLOWED_ORIGINS: "https://www.j-tour.org",
+  }, {});
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
+});
