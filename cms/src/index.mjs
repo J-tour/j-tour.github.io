@@ -114,7 +114,8 @@ export default {
     if (!env.DB) return json({ error: "database_not_configured" }, 503, headers);
 
     // This exact read-only endpoint is intended for a narrowly scoped Access bypass policy.
-    if (request.method === "GET" && url.pathname === "/api/public/content") {
+    if (url.pathname === "/api/public/content") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { ...headers, allow: "GET" });
       return json(await publicContent(env.DB), 200, headers);
     }
 
@@ -132,6 +133,7 @@ export default {
     if (request.method === "PATCH" && match) {
       return updateRecord(request, env.DB, user, match[1], match[2]);
     }
+    if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404, headers);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return json({ error: "not_found" }, 404, headers);
   },
