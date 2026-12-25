@@ -36,7 +36,7 @@ Official sources:
    - Partner sees and updates only the Partner record whose `owner_user_id` equals the authenticated CMS user ID.
    - The client cannot set or change ownership.
 6. Reviewer can read records but cannot mutate content through the current API.
-7. Public site content is exposed only at exact `GET /api/public/content`, returning published records and no ownership/user fields. Access setup must bypass only this exact route; all other paths remain protected.
+7. Public site content is exposed only at exact `GET /api/public/content`, returning published records and no ownership/user fields. Access setup must bypass only this exact route; all other paths remain protected. CORS is limited to this read-only endpoint; admin API responses do not expose CORS, and mutations enforce same-origin plus Fetch Metadata checks.
 
 ## Current code
 
