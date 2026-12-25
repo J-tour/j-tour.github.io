@@ -37,8 +37,8 @@ export function canUpdateRecord(user, collection, record) {
 export function allowedUpdateFields(user, collection) {
   if (!user) return [];
   if (MANAGER_ROLES.has(user.role)) {
-    if (collection === "artists") return ["name", "name_en", "bio", "bio_en", "focus", "label", "accent", "status"];
-    if (collection === "partners") return ["name", "name_en", "description", "description_en", "website", "status"];
+    if (collection === "artists") return ["name", "name_en", "bio", "bio_en", "focus", "label", "accent"];
+    if (collection === "partners") return ["name", "name_en", "description", "description_en", "website"];
   }
   if (collection === "artists" && user.role === "artist") {
     return ["bio", "bio_en", "focus"];
