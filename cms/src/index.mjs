@@ -216,14 +216,13 @@ async function readPageAudit(db, page) {
 async function updatePage(request, db, user, slug) {
   if (!PAGE_EDIT_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
   if (!PAGE_KEYS.has(slug)) return json({ error: "not_found" }, 404);
-  const page = await db.prepare("SELECT id, status FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
+  const page = await db.prepare("SELECT id, status, updated_at FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
   if (!page) return json({ error: "not_found" }, 404);
   if (!["draft", "rejected"].includes(page.status)) return json({ error: "page_locked_for_editing" }, 409);
   const parsed = await readJson(request, 32768);
   if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
   const body = parsed.value;
   if (Object.keys(body).some((key) => !["title", "title_en", "blocks"].includes(key)) || Object.keys(body).length === 0) return json({ error: "invalid_fields" }, 400);
-  const statements = [];
   const pageFields = [];
   const pageValues = [];
   for (const field of ["title", "title_en"]) {
@@ -233,21 +232,25 @@ async function updatePage(request, db, user, slug) {
       pageValues.push(body[field]);
     }
   }
+  let blocks = null;
   if (body.blocks !== undefined) {
-    const blocks = normalizePageBlocks(body.blocks);
+    blocks = normalizePageBlocks(body.blocks);
     if (!blocks) return json({ error: "invalid_blocks" }, 400);
-    statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ?").bind(page.id));
-    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type)));
   }
-  if (pageFields.length) {
-    statements.push(db.prepare("UPDATE cms_pages SET " + pageFields.join(", ") + ", updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft','rejected')").bind(...pageValues, page.id));
-  } else if (body.blocks === undefined) {
-    return json({ error: "empty_update" }, 400);
+  pageFields.push("updated_at = CURRENT_TIMESTAMP");
+  const statements = [
+    db.prepare("UPDATE cms_pages SET " + pageFields.join(", ") + " WHERE id = ? AND status IN ('draft','rejected') AND updated_at = ?")
+      .bind(...pageValues, page.id, page.updated_at),
+  ];
+  if (blocks !== null) {
+    statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ? AND EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected'))").bind(page.id, page.id));
+    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected'))")
+      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type, page.id)));
   }
-  statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) VALUES (?, ?, 'update', ?, ?, '')")
-    .bind(user.id, page.id, page.status, page.status));
-  await db.batch(statements);
+  statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) SELECT ?, ?, 'update', ?, ?, '' WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND updated_at = CURRENT_TIMESTAMP)")
+    .bind(user.id, page.id, page.status, page.status, page.id));
+  const results = await db.batch(statements);
+  if (!results?.[0]?.meta || results[0].meta.changes !== 1) return json({ error: "state_conflict" }, 409);
   return json({ ok: true });
 }
 
