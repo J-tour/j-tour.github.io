@@ -207,7 +207,7 @@ def _target_tables():
 
 
 def _require_import_schema(db):
-    for table, _ in _target_tables().values():
+    for table, _, _ in _target_tables().values():
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
             raise SafeImportError("target_schema_missing")
     for table in ("cms_import_batches", "cms_import_batch_records"):
@@ -235,7 +235,8 @@ def apply_sqlite(database, records, source_name):
                 marks = ", ".join("?" for _ in columns)
                 updates = ", ".join(f"{column}=excluded.{column}" for column in columns if column != "source_wp_id")
                 query = f"INSERT INTO {table} ({names}) VALUES ({marks}) ON CONFLICT(source_wp_id) DO UPDATE SET {updates}"
-                snapshot_select = f"SELECT {\", \".join(snapshot_columns)} FROM {table} WHERE source_wp_id = ?"
+                snapshot_names = ", ".join(snapshot_columns)
+                snapshot_select = f"SELECT {snapshot_names} FROM {table} WHERE source_wp_id = ?"
                 for record in records[collection]:
                     before_row = db.execute(snapshot_select, (record["source_wp_id"],)).fetchone()
                     before = dict(before_row) if before_row else None
