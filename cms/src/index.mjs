@@ -199,11 +199,17 @@ async function manageUsers(request, db, actor, userId = null) {
     }
     if (nextRole === target.role && nextActive === target.active) return json({ user: target, unchanged: true });
     const results = await db.batch([
-      db.prepare("UPDATE cms_users SET role = ?, active = ? WHERE id = ? AND role = ? AND active = ?").bind(nextRole, nextActive, targetId, target.role, target.active),
+      db.prepare("UPDATE cms_users SET role = ?, active = ? WHERE id = ? AND role = ? AND active = ? AND NOT (role = 'super_admin' AND active = 1 AND NOT (? = 'super_admin' AND ? = 1) AND (SELECT COUNT(*) FROM cms_users WHERE role = 'super_admin' AND active = 1) <= 1)").bind(nextRole, nextActive, targetId, target.role, target.active, nextRole, nextActive),
       db.prepare("INSERT INTO cms_user_audit_log (actor_user_id, subject_user_id, action, from_role, to_role, from_active, to_active) SELECT ?, ?, 'update', ?, ?, ?, ? WHERE changes() = 1")
         .bind(actor.id, targetId, target.role, nextRole, target.active, nextActive),
     ]);
-    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) return json({ error: "update_failed" }, 409);
+    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) {
+      const activeAdmins = await db.prepare("SELECT COUNT(*) AS count FROM cms_users WHERE role = 'super_admin' AND active = 1").first();
+      if (target.role === "super_admin" && target.active === 1 && (nextRole !== "super_admin" || nextActive !== 1) && (activeAdmins?.count || 0) <= 1) {
+        return json({ error: "last_active_super_admin" }, 409);
+      }
+      return json({ error: "update_conflict" }, 409);
+    }
     const updated = await db.prepare("SELECT id, email, role, active, created_at FROM cms_users WHERE id = ?").bind(targetId).first();
     return json({ user: updated });
   }
