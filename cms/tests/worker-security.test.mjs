@@ -64,3 +64,47 @@ test("external artist cannot mass-assign owner or publication status", async () 
   const response = await worker.fetch(request, { DB: fakeDB() }, ctx);
   assert.equal(response.status, 400);
 });
+
+test("public published-content route is available without an admin session", async () => {
+  const response = await worker.fetch(new Request("https://admin.example.test/api/public/content"), { DB: fakeDB() }, {});
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.deepEqual(data, { version: 1, artists: [], events: [], partners: [] });
+});
+
+test("oversized PATCH body is rejected", async () => {
+  const request = new Request("https://admin.example.test/api/artists/10", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bio: "x".repeat(17000) }),
+  });
+  const response = await worker.fetch(request, { DB: fakeDB() }, ctx);
+  assert.equal(response.status, 413);
+});
+
+test("partner website updates must use HTTPS", async () => {
+  const partnerCtx = { access: { async getIdentity() { return { email: "partner@example.test" }; } } };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (sql.includes("FROM cms_users")) return { id: 8, email: "partner@example.test", role: "partner", active: 1 };
+              if (sql.includes("FROM cms_partners")) return { id: Number(values[0]), owner_user_id: 8 };
+              return null;
+            },
+            async run() { return { success: true }; },
+          };
+        },
+      };
+    },
+  };
+  const request = new Request("https://admin.example.test/api/partners/20", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ website: "javascript:alert(1)" }),
+  });
+  const response = await worker.fetch(request, { DB: db }, partnerCtx);
+  assert.equal(response.status, 400);
+});
