@@ -11,9 +11,14 @@ import wp_import
 
 class WordPressImporterTests(unittest.TestCase):
     def test_parser_handles_escaped_delimiters_and_semicolons_in_strings(self):
-        sql = """INSERT INTO \`wp_posts\` (\`ID\`,\`post_title\`,\`post_type\`,\`post_status\`) VALUES
-        (1,'A, title (with); punctuation','jt_member','publish'),
-        (2,'Escaped \\\\'quote\\\\'','page','draft');"""
+        tick = wp_import.TICK
+        sql = (
+            "INSERT INTO " + tick + "wp_posts" + tick + " (" +
+            tick + "ID" + tick + "," + tick + "post_title" + tick + "," +
+            tick + "post_type" + tick + "," + tick + "post_status" + tick + ") VALUES\n"
+            "(1,'A, title (with); punctuation','jt_member','publish'),\n"
+            "(2,'Escaped \\'quote\\'','page','draft');"
+        )
         rows = wp_import.parse_insert_rows(sql, "wp_posts")
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["post_title"], "A, title (with); punctuation")
