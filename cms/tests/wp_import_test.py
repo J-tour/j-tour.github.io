@@ -39,6 +39,7 @@ class WordPressImporterTests(unittest.TestCase):
         metadata = [
             {"post_id": "11", "meta_key": "jt_bio", "meta_value": "<p>Artist bio</p>"},
             {"post_id": "12", "meta_key": "jt_event_date", "meta_value": "2026-12-25"},
+            {"post_id": "12", "meta_key": "jt_date", "meta_value": "18:00–20:00"},
             {"post_id": "12", "meta_key": "jt_map", "meta_value": "javascript:alert(1)"},
             {"post_id": "13", "meta_key": "jt_url", "meta_value": "https://example.test"},
             {"post_id": "14", "meta_key": "jt_event_date", "meta_value": "tomorrow"},
@@ -51,6 +52,7 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(records["artists"][0]["bio"], "Artist bio")
         self.assertEqual(records["artists"][0]["status"], "draft")
         self.assertEqual(records["events"][0]["map_url"], "")
+        self.assertEqual(records["events"][0]["event_time"], "18:00–20:00")
         self.assertEqual(records["partners"][0]["website"], "https://example.test")
 
     def test_sqlite_apply_is_idempotent_and_does_not_publish(self):
