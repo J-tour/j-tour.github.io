@@ -2,6 +2,7 @@
 """Allowlisted WordPress importer. Never executes SQL; dry-run is the default."""
 from __future__ import annotations
 import argparse, gzip, html, json, re, sqlite3, sys
+from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -27,7 +28,7 @@ def mysql_value(raw):
     if raw.upper() == "NULL":
         return None
     if raw.startswith("'") and raw.endswith("'"):
-        value = raw[1:-1]
+        value = raw[1:-1].replace("''", "'")
         for old, new in ((r"\0", "\0"), (r"\b", "\b"), (r"\n", "\n"), (r"\r", "\r"), (r"\t", "\t"), (r"\Z", "\x1a"), (r"\\", "\\"), (r"\'", "'"), (r'\"', '"')):
             value = value.replace(old, new)
         return value
@@ -171,7 +172,9 @@ def normalize_records(posts, metadata):
             record = {**base, "name": title, "name_en": "", "bio": clean_text(meta.get("jt_bio")) or content, "bio_en": clean_text(meta.get("jt_bio_en")), "focus": clean_text(meta.get("jt_focus"), 120), "label": clean_text(meta.get("jt_label"), 120), "accent": clean_text(meta.get("jt_accent"), 32)}
         elif collection == "events":
             date = clean_text(meta.get("jt_event_date"), 32).strip()
-            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            try:
+                datetime.strptime(date, "%Y-%m-%d")
+            except ValueError:
                 report["invalid"]["invalid_event_date"] = report["invalid"].get("invalid_event_date", 0) + 1
                 continue
             record = {**base, "title": title, "title_en": clean_text(meta.get("jt_title_en"), 300), "event_date": date, "location": clean_text(meta.get("jt_location"), 500), "location_en": clean_text(meta.get("jt_location_en"), 500), "map_url": safe_https(meta.get("jt_map")), "description": clean_text(meta.get("jt_note")) or content, "description_en": clean_text(meta.get("jt_note_en"))}
