@@ -31,6 +31,17 @@ function json(data, status = 200, extraHeaders = {}) {
   });
 }
 
+async function serveAdminAssets(request, env) {
+  const response = await env.ASSETS.fetch(request);
+  const headers = new Headers(response.headers);
+  headers.set("content-security-policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
+  headers.set("referrer-policy", "same-origin");
+  headers.set("x-frame-options", "DENY");
+  headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
+  headers.set("x-content-type-options", "nosniff");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function safeOrigin(request, env) {
   const origin = request.headers.get("origin");
   if (!origin) return {};
@@ -143,7 +154,7 @@ export default {
       return updateRecord(request, env.DB, user, match[1], match[2]);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404, headers);
-    if (env.ASSETS) return env.ASSETS.fetch(request);
+    if (env.ASSETS) return serveAdminAssets(request, env);
     return json({ error: "not_found" }, 404, headers);
   },
 };
