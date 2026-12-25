@@ -80,7 +80,7 @@ async function listCollection(db, user, collection) {
 
 async function updateRecord(request, db, user, collection, id) {
   const config = COLLECTIONS[collection];
-  if (!config || !/^\\d+$/.test(id)) return json({ error: "not_found" }, 404);
+  if (!config || !/^\d+$/.test(id)) return json({ error: "not_found" }, 404);
   const record = await db.prepare(`SELECT id, owner_user_id, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   if (!canUpdateRecord(user, collection, record)) return json({ error: "forbidden" }, 403);
@@ -112,7 +112,7 @@ async function updateRecord(request, db, user, collection, id) {
 
 async function transitionRecord(request, db, user, collection, id) {
   const config = COLLECTIONS[collection];
-  if (!config || !/^\\d+$/.test(id)) return json({ error: "not_found" }, 404);
+  if (!config || !/^\d+$/.test(id)) return json({ error: "not_found" }, 404);
   const rawBody = await request.text();
   if (new TextEncoder().encode(rawBody).byteLength > 2048) return json({ error: "payload_too_large" }, 413);
   let body;
@@ -148,10 +148,10 @@ export default {
     const user = await resolveUser(ctx, env.DB);
     if (!user || user.active !== 1) return json({ error: "authentication_required" }, 401, headers);
     if (request.method === "GET" && url.pathname === "/api/me") return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
-    if (request.method === "GET" && /^\\/api\\/(artists|partners|events)$/.test(url.pathname)) {
+    if (request.method === "GET" && /^\/api\/(artists|partners|events)$/.test(url.pathname)) {
       return listCollection(env.DB, user, url.pathname.split("/")[2]);
     }
-    const match = url.pathname.match(/^\\/api\\/(artists|partners|events)\\/(\\d+)(?:\\/workflow)?$/);
+    const match = url.pathname.match(/^\/api\/(artists|partners|events)\/(\d+)(?:\/workflow)?$/);
     if (match && request.method === "PATCH" && !url.pathname.endsWith("/workflow")) {
       if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
       return updateRecord(request, env.DB, user, match[1], match[2]);
