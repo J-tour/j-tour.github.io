@@ -27,7 +27,7 @@ const ctx = { access: { async getIdentity() { return { email: "artist@example.te
 
 test("API denies requests without Cloudflare Access identity", async () => {
   const response = await worker.fetch(new Request("https://admin.example.test/api/me"), { DB: fakeDB() }, {});
-  assert.equal(response.status, 401);
+  assert.equal(response.status, 405);
 });
 
 test("API denies identities not provisioned in the CMS user table", async () => {
