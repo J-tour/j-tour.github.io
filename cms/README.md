@@ -1,0 +1,45 @@
+# J-TOUR Zero-cost CMS prototype
+
+This is a lightweight, Cloudflare-native CMS prototype. It replaces the Payload-on-Workers deployment path because Payload's current official documentation says the Admin Panel exceeds the Workers Free 10 ms CPU budget and the official template requires Paid Workers.
+
+## Zero-cost constraints
+
+- No Workers Paid, paid SaaS, paid email, paid monitoring, or paid backup.
+- Cloudflare Zero Trust Free currently lists a 50-user limit; suitable only while the entire Access user population remains within that limit.
+- Workers Free currently allows 100,000 requests/day and 10 ms CPU/request.
+- D1 Free quota and R2 Free quota must be checked against live usage before provisioning. Do not assume that a free quota is available simply because the account has a Free plan.
+- This prototype is not production-ready. No Worker, D1 database, R2 bucket, Access application, hostname, or DNS route is provisioned by this code.
+
+## Architecture
+
+- Static admin shell under `admin/`.
+- A small Worker API under `src/`.
+- D1 schema in `schema.sql`.
+- Cloudflare Access authenticates the admin surface. The Worker reads the verified identity through `ctx.access.getIdentity()`; requests without Access identity fail closed.
+- D1 maps normalized identity email to an active user and role.
+- Artist and Partner queries are scoped server-side to the authenticated user's owner ID. The client never supplies an owner ID.
+- Public content is read-only at the exact `GET /api/public/content` path. Configure Access bypass for that exact route only; all admin routes must remain Access-protected.
+
+## Local checks
+
+From repository root:
+
+```sh
+node --check cms/src/index.mjs
+node --check cms/src/authorization.mjs
+node --test cms/tests/*.test.mjs
+```
+
+For local Worker testing, install Wrangler in this package and run `npm run dev`. The zero UUID in `wrangler.jsonc` is a placeholder for local development only; it must never be used for deployment.
+
+## Manual setup intentionally deferred
+
+A separate, explicit setup/review is required before creating a D1 database, R2 bucket, Access app, Worker deployment, secrets, hostname, or DNS route. User records must be explicitly provisioned by an administrator; public self-registration is not implemented.
+
+## Known prototype limitations
+
+- The current UI is a read-only content listing shell; edit forms, draft/review/publish controls, media uploads, audit log, and bulk operations are not implemented yet.
+- The API supports narrow PATCH updates for artist/partner records, but the initial UI does not expose them.
+- No production importer is included. WordPress SQL import remains dry-run-first and allowlist-only.
+- Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
+- Add rate limiting, CSRF/origin hardening, audit logging, pagination, relationship checks, and E2E tests before production consideration.
