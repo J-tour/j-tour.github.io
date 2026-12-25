@@ -108,3 +108,30 @@ test("partner website updates must use HTTPS", async () => {
   const response = await worker.fetch(request, { DB: db }, partnerCtx);
   assert.equal(response.status, 400);
 });
+
+test("artist cannot update a record owned by another account", async () => {
+  const otherCtx = { access: { async getIdentity() { return { email: "other-artist@example.test" }; } } };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              if (sql.includes("FROM cms_users")) return { id: 99, email: "other-artist@example.test", role: "artist", active: 1 };
+              if (sql.includes("FROM cms_artists")) return { id: Number(values[0]), owner_user_id: 7 };
+              return null;
+            },
+            async run() { throw new Error("must not write"); },
+          };
+        },
+      };
+    },
+  };
+  const request = new Request("https://admin.example.test/api/artists/10", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bio: "Unauthorized" }),
+  });
+  const response = await worker.fetch(request, { DB: db }, otherCtx);
+  assert.equal(response.status, 404);
+});
