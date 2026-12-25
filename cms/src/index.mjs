@@ -153,6 +153,125 @@ async function transitionRecord(request, db, user, collection, id) {
 }
 
 
+const PAGE_KEYS = new Set(["home", "about", "events", "booking"]);
+const DYNAMIC_BLOCKS = new Set(["members", "calendar", "events_upcoming", "events_past", "booking_contact", "events_recent", "calendar_compact"]);
+const PAGE_READ_ROLES = new Set(["super_admin", "content_admin", "editor", "reviewer"]);
+const PAGE_EDIT_ROLES = new Set(["super_admin", "content_admin", "editor"]);
+const PAGE_REVIEW_ROLES = new Set(["super_admin", "content_admin", "reviewer"]);
+
+function pageTransition(user, status, action) {
+  if (action === "submit" && ["draft", "rejected"].includes(status) && PAGE_EDIT_ROLES.has(user.role)) return "submitted";
+  if (action === "approve" && status === "submitted" && PAGE_REVIEW_ROLES.has(user.role)) return "approved";
+  if (action === "reject" && status === "submitted" && PAGE_REVIEW_ROLES.has(user.role)) return "rejected";
+  if (action === "publish" && status === "approved" && ["super_admin", "content_admin"].includes(user.role)) return "published";
+  if (action === "archive" && status === "published" && ["super_admin", "content_admin"].includes(user.role)) return "archived";
+  return null;
+}
+
+function normalizePageBlocks(blocks) {
+  if (!Array.isArray(blocks) || blocks.length > 40) return null;
+  const normalized = [];
+  for (const block of blocks) {
+    if (!block || typeof block !== "object" || Array.isArray(block)) return null;
+    const allowed = new Set(["block_type", "heading_zh", "heading_en", "alignment", "text_zh", "text_en", "dynamic_type"]);
+    if (Object.keys(block).some((key) => !allowed.has(key))) return null;
+    const blockType = block.block_type;
+    if (!["section_heading", "text", "dynamic"].includes(blockType)) return null;
+    const value = {};
+    for (const key of ["heading_zh", "heading_en", "text_zh", "text_en", "dynamic_type"]) {
+      const item = block[key] === undefined ? "" : block[key];
+      if (typeof item !== "string" || item.length > 5000) return null;
+      value[key] = item;
+    }
+    value.alignment = block.alignment === undefined ? "left" : block.alignment;
+    if (!["left", "center", "right"].includes(value.alignment)) return null;
+    value.block_type = blockType;
+    if (blockType === "section_heading" && (!value.heading_zh.trim() || value.dynamic_type)) return null;
+    if (blockType === "text" && (value.dynamic_type || (!value.text_zh.trim() && !value.text_en.trim()))) return null;
+    if (blockType === "dynamic" && (!DYNAMIC_BLOCKS.has(value.dynamic_type) || value.heading_zh || value.heading_en || value.text_zh || value.text_en)) return null;
+    normalized.push(value);
+  }
+  return normalized;
+}
+
+async function listPages(db) {
+  const [pages, blocks] = await Promise.all([
+    db.prepare("SELECT id, slug, title, title_en, status, updated_at FROM cms_pages ORDER BY slug").all(),
+    db.prepare("SELECT page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type FROM cms_page_blocks ORDER BY page_id, position").all(),
+  ]);
+  const byPage = new Map();
+  for (const block of blocks.results) {
+    const { page_id, ...item } = block;
+    if (!byPage.has(page_id)) byPage.set(page_id, []);
+    byPage.get(page_id).push(item);
+  }
+  return json({ items: pages.results.map((page) => ({ ...page, blocks: byPage.get(page.id) || [] })) });
+}
+
+async function readPageAudit(db, page) {
+  const result = await db.prepare("SELECT a.id, a.action, a.from_status, a.to_status, a.note, a.created_at, u.email AS actor_email FROM cms_page_audit_log a JOIN cms_users u ON u.id = a.actor_user_id WHERE a.page_id = ? ORDER BY a.id DESC LIMIT 100").bind(page.id).all();
+  return json({ items: result.results });
+}
+
+async function updatePage(request, db, user, slug) {
+  if (!PAGE_EDIT_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
+  if (!PAGE_KEYS.has(slug)) return json({ error: "not_found" }, 404);
+  const page = await db.prepare("SELECT id, status FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
+  if (!page) return json({ error: "not_found" }, 404);
+  if (!["draft", "rejected"].includes(page.status)) return json({ error: "page_locked_for_editing" }, 409);
+  const parsed = await readJson(request, 32768);
+  if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+  const body = parsed.value;
+  if (Object.keys(body).some((key) => !["title", "title_en", "blocks"].includes(key)) || Object.keys(body).length === 0) return json({ error: "invalid_fields" }, 400);
+  const statements = [];
+  const pageFields = [];
+  const pageValues = [];
+  for (const field of ["title", "title_en"]) {
+    if (body[field] !== undefined) {
+      if (typeof body[field] !== "string" || body[field].length > 300 || (field === "title" && !body[field].trim())) return json({ error: "invalid_field_value", field }, 400);
+      pageFields.push(field + " = ?");
+      pageValues.push(body[field]);
+    }
+  }
+  if (body.blocks !== undefined) {
+    const blocks = normalizePageBlocks(body.blocks);
+    if (!blocks) return json({ error: "invalid_blocks" }, 400);
+    statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ?").bind(page.id));
+    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type)));
+  }
+  if (pageFields.length) {
+    statements.push(db.prepare("UPDATE cms_pages SET " + pageFields.join(", ") + ", updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft','rejected')").bind(...pageValues, page.id));
+  } else if (body.blocks === undefined) {
+    return json({ error: "empty_update" }, 400);
+  }
+  statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) VALUES (?, ?, 'update', ?, ?, '')")
+    .bind(user.id, page.id, page.status, page.status));
+  await db.batch(statements);
+  return json({ ok: true });
+}
+
+async function transitionPage(request, db, user, slug) {
+  if (!PAGE_KEYS.has(slug)) return json({ error: "not_found" }, 404);
+  const page = await db.prepare("SELECT id, status FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
+  if (!page) return json({ error: "not_found" }, 404);
+  const parsed = await readJson(request, 2048);
+  if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+  const body = parsed.value;
+  if (Object.keys(body).some((key) => key !== "action" && key !== "note") || typeof body.action !== "string") return json({ error: "invalid_fields" }, 400);
+  const note = body.note === undefined ? "" : body.note;
+  if (typeof note !== "string" || note.length > 1000) return json({ error: "invalid_note" }, 400);
+  const nextStatus = pageTransition(user, page.status, body.action);
+  if (!nextStatus) return json({ error: "transition_forbidden" }, 403);
+  const update = db.prepare("UPDATE cms_pages SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status = ?")
+    .bind(nextStatus, page.id, page.status);
+  const audit = db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) SELECT ?, ?, ?, ?, ?, ? WHERE changes() = 1")
+    .bind(user.id, page.id, body.action, page.status, nextStatus, note);
+  const results = await db.batch([update, audit]);
+  if (!results?.[0]?.meta || results[0].meta.changes !== 1) return json({ error: "state_conflict" }, 409);
+  return json({ ok: true, status: nextStatus });
+}
+
 const MANAGEABLE_ROLES = new Set(["content_admin", "editor", "reviewer", "artist", "partner"]);
 
 async function readJson(request, maxBytes = 4096) {
@@ -254,6 +373,27 @@ export default {
       const result = await env.DB.prepare("SELECT a.id, a.action, a.collection, a.record_id, a.from_status, a.to_status, a.note, a.created_at, u.email AS actor_email FROM cms_audit_log a JOIN cms_users u ON u.id = a.actor_user_id WHERE a.collection = ? AND a.record_id = ? ORDER BY a.id DESC LIMIT 100")
         .bind(collection, Number(recordId)).all();
       return json({ items: result.results });
+    }
+    if (url.pathname === "/api/pages" && request.method === "GET") {
+      if (!PAGE_READ_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
+      return listPages(env.DB);
+    }
+    const pageAuditMatch = url.pathname.match(/^\\/api\\/pages\\/([a-z-]+)\\/audit$/);
+    if (pageAuditMatch && request.method === "GET") {
+      if (!PAGE_REVIEW_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
+      if (!PAGE_KEYS.has(pageAuditMatch[1])) return json({ error: "not_found" }, 404);
+      const page = await env.DB.prepare("SELECT id FROM cms_pages WHERE slug = ? LIMIT 1").bind(pageAuditMatch[1]).first();
+      if (!page) return json({ error: "not_found" }, 404);
+      return readPageAudit(env.DB, page);
+    }
+    const pageMatch = url.pathname.match(/^\\/api\\/pages\\/([a-z-]+)(?:\\/workflow)?$/);
+    if (pageMatch && request.method === "PATCH" && !url.pathname.endsWith("/workflow")) {
+      if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
+      return updatePage(request, env.DB, user, pageMatch[1]);
+    }
+    if (pageMatch && request.method === "POST" && url.pathname.endsWith("/workflow")) {
+      if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
+      return transitionPage(request, env.DB, user, pageMatch[1]);
     }
     if (request.method === "GET" && url.pathname === "/api/me") return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
     if (request.method === "GET" && url.pathname === "/api/admin/user-audit") {
