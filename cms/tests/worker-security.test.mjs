@@ -42,7 +42,7 @@ test("public content endpoint is GET-only", async () => {
 });
 
 test("unknown routes fail closed after authentication", async () => {
-  const response = await worker.fetch(new Request("https://admin.example.test/api/admin/users"), { DB: fakeDB() }, ctx);
+  const response = await worker.fetch(new Request("https://admin.example.test/api/admin/not-a-route"), { DB: fakeDB() }, ctx);
   assert.equal(response.status, 404);
 });
 
