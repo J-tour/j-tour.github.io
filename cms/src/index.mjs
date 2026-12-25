@@ -106,7 +106,7 @@ async function updateRecord(request, db, user, collection, id) {
     }
   }
   const assignments = entries.map(([key]) => `${key} = ?`).join(", ");
-  const result = await db.prepare(\`UPDATE \${config.table} SET \${assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft','rejected')\`)
+  const result = await db.prepare(`UPDATE ${config.table} SET ${assignments}, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND status IN ('draft','rejected')`)
     .bind(...entries.map(([, value]) => value), Number(id)).run();
   if (result?.meta && result.meta.changes !== 1) return json({ error: "state_conflict" }, 409);
   return json({ ok: true });
