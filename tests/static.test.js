@@ -24,6 +24,10 @@ test("reconstructed public content includes all six artists, four events and par
   for (const name of ["Dipsy","家齊","Sean","昊昊","Kian","忻妍"]) assert.ok(js.includes('name:"' + name + '"'));
   for (const event of ["愛的發聲練習 Ⅰ","愛的發聲練習 Ⅱ","彩虹地景音樂會","新竹彩虹文化祭前導活動"]) assert.ok(js.includes(event));
   assert.match(js, /09\.18/);
+  assert.match(js, /const escapeHtml=/);
+  assert.match(js, /safeExternalUrl=/);
+  assert.match(js, /escapeHtml\(safeExternalUrl\(e\.map\)\)/);
+  assert.doesNotMatch(js, /href="\$\{e\.map\}"/);
   const html = await read("index.html");
   assert.match(html, /風城部屋/);
   assert.match(html, /gisneylandhsc/);
