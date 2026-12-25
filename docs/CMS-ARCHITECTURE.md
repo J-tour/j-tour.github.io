@@ -59,3 +59,12 @@ The supplied WordPress export is handled by the separate [migration plan](CMS-MI
 ## Structured page model
 
 The page model is deliberately fixed-key: `home`, `about`, `events`, and `booking`. `cms_page_blocks` supports only `section_heading`, `text`, and `dynamic` blocks. Dynamic identifiers are allowlisted (`members`, `calendar`, `events_upcoming`, `events_past`, `booking_contact`, `events_recent`, `calendar_compact`). This is a content contract, not an Elementor compatibility layer: arbitrary widget JSON, raw HTML, scripts, style attributes and unknown widget types are excluded. The version 2 public read endpoint selects published pages only and projects a strict public field list.
+
+
+### Page editing API
+
+- `GET /api/pages`: authenticated staff listing with workflow state and typed blocks.
+- `PATCH /api/pages/{fixed-key}`: manager/editor-only draft/rejected edits; accepts only title/title_en and a bounded typed block array. Uses a revision compare-and-set and guarded D1 batch for block replacement and audit insertion.
+- `POST /api/pages/{fixed-key}/workflow`: submit, approve, reject, publish and archive with role/state enforcement and atomic audit.
+- `GET /api/pages/{fixed-key}/audit`: Super Admin, Content Admin and Reviewer only.
+- Revision conflicts and non-editable states fail closed. External Artist/Partner roles cannot list or mutate pages.
