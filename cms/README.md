@@ -38,8 +38,9 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 
 ## Known prototype limitations
 
-- The current UI supports role-aware inline edit forms for artist and partner text fields; draft/review/publish controls, media uploads, audit log, and bulk operations are not implemented yet.
-- The API and UI support narrow PATCH updates for artist/partner records; events remain read-only.
+- The API enforces draft/rejected → submitted → approved/rejected → published → archived transitions, with an audit row for each successful transition. Artists/partners can submit only their own records; reviewers approve/reject; Content Admin/Super Admin publish approved records.
+- The admin UI exposes role-appropriate workflow actions and displays editorial state. Events are staff-managed; external artist/partner accounts cannot access event records.
+- The API and UI support narrow PATCH updates for artist, partner and staff-managed event records. Submitted, approved, published and archived records are locked from content PATCH.
 - No production importer is included. WordPress SQL import remains dry-run-first and allowlist-only.
 - Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
-- Add rate limiting, CSRF/origin hardening, audit logging, pagination, relationship checks, and E2E tests before production consideration.
+- CSRF/origin hardening and workflow audit logging are implemented. Remaining production blockers include user lifecycle management, media uploads, pagination, relationship checks, rate limiting, D1 integration tests and real Cloudflare Access E2E.
