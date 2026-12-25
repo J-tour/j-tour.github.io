@@ -42,6 +42,10 @@ class EditorialMigrationTests(unittest.TestCase):
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
+        user_migration = (MIGRATIONS / "0003_user_management_audit.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + user_migration + "\nCOMMIT;")
+        event_migration = (MIGRATIONS / "0004_event_time.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + event_migration + "\nCOMMIT;")
 
         artist = db.execute(
             "SELECT source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order FROM cms_artists"
@@ -49,8 +53,8 @@ class EditorialMigrationTests(unittest.TestCase):
         self.assertEqual(artist, (101, "synthetic-artist", "Synthetic Artist", "Artist EN", "Bio", "Bio EN", "Jazz", "Label", "green", "draft", 1, 4))
         partner = db.execute("SELECT source_wp_id, slug, website, status, owner_user_id, sort_order FROM cms_partners").fetchone()
         self.assertEqual(partner, (201, "synthetic-partner", "https://example.test", "submitted", 1, 5))
-        event = db.execute("SELECT source_wp_id, slug, title, event_date, location, status, sort_order FROM cms_events").fetchone()
-        self.assertEqual(event, (301, "synthetic-event", "Synthetic Event", "2026-12-25", "Hsinchu", "published", 6))
+        event = db.execute("SELECT source_wp_id, slug, title, event_date, event_time, location, status, sort_order FROM cms_events").fetchone()
+        self.assertEqual(event, (301, "synthetic-event", "Synthetic Event", "2026-12-25", "", "Hsinchu", "published", 6))
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
 
         expected_indexes = {
@@ -102,6 +106,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         user_migration = (MIGRATIONS / "0003_user_management_audit.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + user_migration + "\nCOMMIT;")
+        event_migration = (MIGRATIONS / "0004_event_time.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + event_migration + "\nCOMMIT;")
         user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
         self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
 
