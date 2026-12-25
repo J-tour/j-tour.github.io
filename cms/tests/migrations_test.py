@@ -100,6 +100,11 @@ class EditorialMigrationTests(unittest.TestCase):
         db = database()
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
+        user_migration = (MIGRATIONS / "0003_user_management_audit.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\\n" + user_migration + "\\nCOMMIT;")
+        user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
+        self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
+
         schema = (ROOT / "cms" / "schema.sql").read_text(encoding="utf-8")
         fresh = sqlite3.connect(":memory:")
         fresh.execute("PRAGMA foreign_keys = ON")
@@ -110,6 +115,7 @@ class EditorialMigrationTests(unittest.TestCase):
         fresh_tables = {
             row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'cms_%'")
         }
+        migrated_tables.add("cms_user_audit_log")
         self.assertEqual(migrated_tables, fresh_tables)
         for table in ("cms_artists", "cms_partners", "cms_events"):
             migrated_columns = [(row[1], row[2], row[3], row[4], row[5]) for row in db.execute(f"PRAGMA table_info({table})")]
