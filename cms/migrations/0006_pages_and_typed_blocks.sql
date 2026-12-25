@@ -23,9 +23,9 @@ CREATE TABLE IF NOT EXISTS cms_page_blocks (
   dynamic_type TEXT NOT NULL DEFAULT '' CHECK (dynamic_type IN ('','members','calendar','events_upcoming','events_past','booking_contact','events_recent','calendar_compact')),
   UNIQUE(page_id, position),
   CHECK (
-    (block_type = 'section_heading' AND heading_zh <> '' AND dynamic_type = '') OR
-    (block_type = 'text' AND dynamic_type = '') OR
-    (block_type = 'dynamic' AND dynamic_type <> '' AND heading_zh = '' AND heading_en = '')
+    (block_type = 'section_heading' AND heading_zh <> '' AND dynamic_type = '' AND text_zh = '' AND text_en = '') OR
+    (block_type = 'text' AND dynamic_type = '' AND heading_zh = '' AND heading_en = '') OR
+    (block_type = 'dynamic' AND dynamic_type <> '' AND heading_zh = '' AND heading_en = '' AND text_zh = '' AND text_en = '')
   )
 );
 CREATE INDEX IF NOT EXISTS idx_cms_pages_public ON cms_pages(status, slug);
