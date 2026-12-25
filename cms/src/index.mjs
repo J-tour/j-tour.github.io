@@ -199,7 +199,7 @@ async function manageUsers(request, db, actor, userId = null) {
     }
     if (nextRole === target.role && nextActive === target.active) return json({ user: target, unchanged: true });
     const results = await db.batch([
-      db.prepare("UPDATE cms_users SET role = ?, active = ? WHERE id = ?").bind(nextRole, nextActive, targetId),
+      db.prepare("UPDATE cms_users SET role = ?, active = ? WHERE id = ? AND role = ? AND active = ?").bind(nextRole, nextActive, targetId, target.role, target.active),
       db.prepare("INSERT INTO cms_user_audit_log (actor_user_id, subject_user_id, action, from_role, to_role, from_active, to_active) SELECT ?, ?, 'update', ?, ?, ?, ? WHERE changes() = 1")
         .bind(actor.id, targetId, target.role, nextRole, target.active, nextActive),
     ]);
@@ -236,6 +236,11 @@ export default {
       return json({ items: result.results });
     }
     if (request.method === "GET" && url.pathname === "/api/me") return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
+    if (request.method === "GET" && url.pathname === "/api/admin/user-audit") {
+      if (user.role !== "super_admin") return json({ error: "forbidden" }, 403);
+      const result = await env.DB.prepare("SELECT a.id, a.action, a.from_role, a.to_role, a.from_active, a.to_active, a.created_at, actor.email AS actor_email, subject.email AS subject_email FROM cms_user_audit_log a JOIN cms_users actor ON actor.id = a.actor_user_id JOIN cms_users subject ON subject.id = a.subject_user_id ORDER BY a.id DESC LIMIT 100").all();
+      return json({ items: result.results });
+    }
     if (url.pathname === "/api/admin/users" && ["GET", "POST"].includes(request.method)) {
       if (request.method !== "GET" && !hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
       return manageUsers(request, env.DB, user);
