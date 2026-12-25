@@ -208,7 +208,199 @@ async function load(section = current) {
   }
 }
 
+
+const pageDynamicOptions = [
+  ["members", "藝人成員"], ["calendar", "完整行事曆"], ["events_upcoming", "即將演出"],
+  ["events_past", "過去演出"], ["booking_contact", "邀演聯絡"], ["events_recent", "近期活動"],
+  ["calendar_compact", "精簡行事曆"],
+];
+function pageInput(labelText, value, multiline = false) {
+  const label = node("label", "field");
+  label.append(node("span", "", labelText));
+  const control = multiline ? node("textarea") : node("input");
+  control.value = value || "";
+  if (multiline) control.rows = 3;
+  label.append(control);
+  return { label, control };
+}
+function pageSelect(options, selected) {
+  const select = node("select");
+  for (const pair of options) {
+    const option = node("option", "", pair[1]);
+    option.value = pair[0];
+    option.selected = pair[0] === selected;
+    select.append(option);
+  }
+  return select;
+}
+function renderPageEditor(page, card) {
+  let blocks = (page.blocks || []).map((block) => ({ ...block }));
+  const form = node("form", "edit-form page-editor");
+  const title = pageInput("頁面標題", page.title);
+  const titleEn = pageInput("英文標題", page.title_en);
+  form.append(title.label, titleEn.label, node("h3", "", "頁面區塊"));
+  const blockList = node("div", "page-block-list");
+  form.append(blockList);
+  function renderBlocks() {
+    blockList.replaceChildren();
+    blocks.forEach((block, index) => {
+      const panel = node("section", "page-block");
+      const top = node("div", "page-block-top");
+      top.append(node("strong", "", "區塊 " + (index + 1)));
+      const controls = node("div", "page-block-controls");
+      for (const pair of [["上移", -1], ["下移", 1]]) {
+        const move = node("button", "cancel", pair[0]);
+        move.type = "button";
+        move.disabled = index + pair[1] < 0 || index + pair[1] >= blocks.length;
+        move.addEventListener("click", () => {
+          [blocks[index], blocks[index + pair[1]]] = [blocks[index + pair[1]], blocks[index]];
+          renderBlocks();
+        });
+        controls.append(move);
+      }
+      const remove = node("button", "cancel", "移除");
+      remove.type = "button";
+      remove.addEventListener("click", () => { blocks.splice(index, 1); renderBlocks(); });
+      controls.append(remove);
+      top.append(controls);
+      panel.append(top);
+      const type = pageSelect([["section_heading", "段落標題"], ["text", "文字內容"], ["dynamic", "動態內容"]], block.block_type);
+      type.addEventListener("change", () => {
+        blocks[index] = { block_type: type.value, heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: type.value === "dynamic" ? "members" : "" };
+        renderBlocks();
+      });
+      const typeLabel = node("label", "field");
+      typeLabel.append(node("span", "", "區塊類型"), type);
+      panel.append(typeLabel);
+      if (block.block_type === "section_heading") {
+        const zh = pageInput("中文標題", block.heading_zh);
+        const en = pageInput("英文標題", block.heading_en);
+        const align = pageSelect([["left", "靠左"], ["center", "置中"], ["right", "靠右"]], block.alignment || "left");
+        zh.control.addEventListener("input", () => { block.heading_zh = zh.control.value; });
+        en.control.addEventListener("input", () => { block.heading_en = en.control.value; });
+        align.addEventListener("change", () => { block.alignment = align.value; });
+        const alignLabel = node("label", "field");
+        alignLabel.append(node("span", "", "對齊方式"), align);
+        panel.append(zh.label, en.label, alignLabel);
+      } else if (block.block_type === "text") {
+        const zh = pageInput("中文文字（純文字）", block.text_zh, true);
+        const en = pageInput("英文文字（純文字）", block.text_en, true);
+        zh.control.addEventListener("input", () => { block.text_zh = zh.control.value; });
+        en.control.addEventListener("input", () => { block.text_en = en.control.value; });
+        panel.append(zh.label, en.label);
+      } else {
+        const dynamic = pageSelect(pageDynamicOptions, block.dynamic_type);
+        dynamic.addEventListener("change", () => { block.dynamic_type = dynamic.value; });
+        const dynamicLabel = node("label", "field");
+        dynamicLabel.append(node("span", "", "動態內容來源"), dynamic);
+        panel.append(dynamicLabel);
+      }
+      blockList.append(panel);
+    });
+  }
+  renderBlocks();
+  const addButtons = node("div", "form-actions");
+  for (const pair of [["section_heading", "新增標題"], ["text", "新增文字"], ["dynamic", "新增動態區塊"]]) {
+    const button = node("button", "cancel", pair[1]);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      blocks.push({ block_type: pair[0], heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: pair[0] === "dynamic" ? "members" : "" });
+      renderBlocks();
+    });
+    addButtons.append(button);
+  }
+  form.append(addButtons);
+  const actions = node("div", "form-actions");
+  const save = node("button", "save", "儲存頁面");
+  save.type = "submit";
+  const cancel = node("button", "cancel", "取消");
+  cancel.type = "button";
+  cancel.addEventListener("click", () => renderPage(page));
+  actions.append(save, cancel);
+  form.append(actions);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    save.disabled = true;
+    try {
+      await apiJson("/api/pages/" + page.slug, {
+        method: "PATCH",
+        body: JSON.stringify({ title: title.control.value, title_en: titleEn.control.value, blocks }),
+      });
+      await loadPages();
+    } catch (error) {
+      notice.textContent = error.message;
+      save.disabled = false;
+    }
+  });
+  card.replaceChildren(form);
+}
+async function loadPageAudit(page, card) {
+  const panel = node("div", "audit-panel", "載入操作紀錄中…");
+  card.append(panel);
+  try {
+    const data = await apiJson("/api/pages/" + page.slug + "/audit");
+    panel.replaceChildren(node("h3", "", "頁面操作紀錄"));
+    if (!data.items.length) panel.append(node("p", "", "尚無流程紀錄。"));
+    for (const entry of data.items) panel.append(node("p", "audit-entry",
+      entry.created_at + " · " + entry.actor_email + " · " + entry.action + "（" +
+      (statusLabels[entry.from_status] || entry.from_status) + " → " +
+      (statusLabels[entry.to_status] || entry.to_status) + "）" + (entry.note ? " · " + entry.note : "")));
+  } catch (error) { panel.textContent = "操作紀錄讀取失敗：" + error.message; }
+}
+async function loadPages() {
+  current = "pages";
+  heading.textContent = "網站頁面";
+  notice.textContent = "載入頁面中…";
+  records.replaceChildren();
+  document.querySelectorAll("[data-section]").forEach((button) => button.classList.remove("active"));
+  document.querySelector("#pages-nav")?.classList.add("active");
+  try {
+    const data = await apiJson("/api/pages");
+    notice.textContent = "共 " + data.items.length + " 個頁面";
+    for (const page of data.items) {
+      const card = node("article", "record page-record");
+      card.append(node("h2", "", page.title), node("p", "user-meta", page.slug + " · " + (page.title_en || "")));
+      const meta = node("div", "record-meta");
+      meta.append(node("span", "status", statusLabels[page.status] || page.status));
+      const role = currentUser?.role;
+      if (["super_admin", "content_admin", "editor"].includes(role) && ["draft", "rejected"].includes(page.status)) {
+        const edit = node("button", "edit", "編輯頁面");
+        edit.type = "button";
+        edit.addEventListener("click", () => renderPageEditor(page, card));
+        meta.append(edit);
+      }
+      const actions = [];
+      if (["draft", "rejected"].includes(page.status) && ["super_admin", "content_admin", "editor"].includes(role)) actions.push(["submit", "送交審核"]);
+      if (page.status === "submitted" && ["super_admin", "content_admin", "reviewer"].includes(role)) actions.push(["approve", "核准"], ["reject", "退回修正"]);
+      if (page.status === "approved" && ["super_admin", "content_admin"].includes(role)) actions.push(["publish", "發布"]);
+      if (page.status === "published" && ["super_admin", "content_admin"].includes(role)) actions.push(["archive", "封存"]);
+      for (const pair of actions) {
+        const button = node("button", "workflow-action", pair[1]);
+        button.type = "button";
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            await apiJson("/api/pages/" + page.slug + "/workflow", { method: "POST", body: JSON.stringify({ action: pair[0] }) });
+            await loadPages();
+          } catch (error) { notice.textContent = error.message; button.disabled = false; }
+        });
+        meta.append(button);
+      }
+      if (["super_admin", "content_admin", "reviewer"].includes(role)) {
+        const audit = node("button", "audit-toggle", "操作紀錄");
+        audit.type = "button";
+        audit.addEventListener("click", () => loadPageAudit(page, card));
+        meta.append(audit);
+      }
+      meta.append(node("span", "user-meta", (page.blocks || []).length + " 個內容區塊"));
+      card.append(meta);
+      records.append(card);
+    }
+    if (!data.items.length) records.append(node("p", "empty", "尚無固定頁面紀錄。"));
+  } catch (error) { notice.textContent = error.message; }
+}
 document.querySelectorAll("[data-section]").forEach((button) => button.addEventListener("click", () => load(button.dataset.section)));
+document.querySelector("#pages-nav")?.addEventListener("click", loadPages);
 
 try {
   const response = await fetch("/api/me", { credentials: "same-origin" });
@@ -219,6 +411,8 @@ try {
   if (adminNav) adminNav.hidden = currentUser.role !== "super_admin";
   const adminLabel = document.querySelector("#admin-menu-label");
   if (adminLabel) adminLabel.hidden = currentUser.role !== "super_admin";
+  const pagesNav = document.querySelector("#pages-nav");
+  if (pagesNav) pagesNav.hidden = !["super_admin", "content_admin", "editor", "reviewer"].includes(currentUser.role);
   await load();
 } catch (error) {
   identity.textContent = "尚未登入";
