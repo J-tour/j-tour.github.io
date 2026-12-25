@@ -27,6 +27,7 @@ jobs:
           npm test
           node --check cms/src/index.mjs
           node --check cms/src/authorization.mjs
+          node --check cms/admin/app.js
           node --test cms/tests/*.test.mjs
           npm run build
       - name: Upload site only
