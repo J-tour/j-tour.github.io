@@ -38,8 +38,8 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 
 ## Known prototype limitations
 
-- The current UI is a read-only content listing shell; edit forms, draft/review/publish controls, media uploads, audit log, and bulk operations are not implemented yet.
-- The API supports narrow PATCH updates for artist/partner records, but the initial UI does not expose them.
+- The current UI supports role-aware inline edit forms for artist and partner text fields; draft/review/publish controls, media uploads, audit log, and bulk operations are not implemented yet.
+- The API and UI support narrow PATCH updates for artist/partner records; events remain read-only.
 - No production importer is included. WordPress SQL import remains dry-run-first and allowlist-only.
 - Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
 - Add rate limiting, CSRF/origin hardening, audit logging, pagination, relationship checks, and E2E tests before production consideration.
