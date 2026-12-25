@@ -200,9 +200,9 @@ def read_dump(path):
 
 def _target_tables():
     return {
-        "artists": ("cms_artists", ["source_wp_id", "slug", "name", "name_en", "bio", "bio_en", "focus", "label", "accent", "status", "sort_order"]),
-        "events": ("cms_events", ["source_wp_id", "slug", "title", "title_en", "event_date", "event_time", "location", "location_en", "map_url", "description", "description_en", "status", "sort_order"]),
-        "partners": ("cms_partners", ["source_wp_id", "slug", "name", "name_en", "description", "description_en", "website", "status", "sort_order"]),
+        "artists": ("cms_artists", ["source_wp_id", "slug", "name", "name_en", "bio", "bio_en", "focus", "label", "accent", "status", "sort_order"], ["id", "owner_user_id", "updated_at"]),
+        "events": ("cms_events", ["source_wp_id", "slug", "title", "title_en", "event_date", "event_time", "location", "location_en", "map_url", "description", "description_en", "status", "sort_order"], ["id", "updated_at"]),
+        "partners": ("cms_partners", ["source_wp_id", "slug", "name", "name_en", "description", "description_en", "website", "status", "sort_order"], ["id", "owner_user_id", "updated_at"]),
     }
 
 
@@ -229,17 +229,18 @@ def apply_sqlite(database, records, source_name):
                 "INSERT INTO cms_import_batches (id, source_name, status) VALUES (?, ?, 'applied')",
                 (batch_id, str(source_name)[:255]),
             )
-            for collection, (table, columns) in _target_tables().items():
+            for collection, (table, columns, guards) in _target_tables().items():
+                snapshot_columns = list(dict.fromkeys([*guards, *columns]))
                 names = ", ".join(columns)
                 marks = ", ".join("?" for _ in columns)
                 updates = ", ".join(f"{column}=excluded.{column}" for column in columns if column != "source_wp_id")
                 query = f"INSERT INTO {table} ({names}) VALUES ({marks}) ON CONFLICT(source_wp_id) DO UPDATE SET {updates}"
-                select = f"SELECT {names} FROM {table} WHERE source_wp_id = ?"
+                snapshot_select = f"SELECT {\", \".join(snapshot_columns)} FROM {table} WHERE source_wp_id = ?"
                 for record in records[collection]:
-                    before_row = db.execute(select, (record["source_wp_id"],)).fetchone()
+                    before_row = db.execute(snapshot_select, (record["source_wp_id"],)).fetchone()
                     before = dict(before_row) if before_row else None
                     db.execute(query, [record.get(column, "") for column in columns])
-                    after = dict(db.execute(select, (record["source_wp_id"],)).fetchone())
+                    after = dict(db.execute(snapshot_select, (record["source_wp_id"],)).fetchone())
                     operation = "updated" if before is not None else "inserted"
                     counts[operation] += 1
                     db.execute(
@@ -276,8 +277,9 @@ def rollback_sqlite(database, batch_id):
         ).fetchall()
         with db:
             for entry in entries:
-                table, columns = _target_tables()[entry["collection"]]
-                names = ", ".join(columns)
+                table, columns, guards = _target_tables()[entry["collection"]]
+                snapshot_columns = list(dict.fromkeys([*guards, *columns]))
+                names = ", ".join(snapshot_columns)
                 current_row = db.execute(
                     f"SELECT {names} FROM {table} WHERE source_wp_id = ?",
                     (entry["source_wp_id"],),
