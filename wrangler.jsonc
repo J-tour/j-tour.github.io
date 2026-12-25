@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "j-tour-github-io",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./dist"
+  },
+  "previews": {}
+}
