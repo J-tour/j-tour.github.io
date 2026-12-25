@@ -186,8 +186,8 @@ function normalizePageBlocks(blocks) {
     value.alignment = block.alignment === undefined ? "left" : block.alignment;
     if (!["left", "center", "right"].includes(value.alignment)) return null;
     value.block_type = blockType;
-    if (blockType === "section_heading" && (!value.heading_zh.trim() || value.dynamic_type)) return null;
-    if (blockType === "text" && (value.dynamic_type || (!value.text_zh.trim() && !value.text_en.trim()))) return null;
+    if (blockType === "section_heading" && (!value.heading_zh.trim() || value.dynamic_type || value.text_zh || value.text_en)) return null;
+    if (blockType === "text" && (value.dynamic_type || value.heading_zh || value.heading_en || (!value.text_zh.trim() && !value.text_en.trim()))) return null;
     if (blockType === "dynamic" && (!DYNAMIC_BLOCKS.has(value.dynamic_type) || value.heading_zh || value.heading_en || value.text_zh || value.text_en)) return null;
     normalized.push(value);
   }
