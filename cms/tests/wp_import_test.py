@@ -78,7 +78,7 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(records["events"][0]["event_time"], "18:00–20:00")
         self.assertEqual(records["partners"][0]["website"], "https://example.test")
 
-    def test_sqlite_apply_is_idempotent_and_does_not_publish(self):
+    def test_sqlite_apply_is_idempotent_and_batch_rollback_restores_state(self):
         records = {
             "artists": [{"source_wp_id": 101, "slug": "artist", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
             "events": [],
@@ -89,14 +89,48 @@ class WordPressImporterTests(unittest.TestCase):
             db = sqlite3.connect(database)
             db.executescript((ROOT / "cms" / "schema.sql").read_text(encoding="utf-8"))
             db.close()
-            wp_import.apply_sqlite(database, records)
-            wp_import.apply_sqlite(database, records)
+            first = wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            second = wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            self.assertEqual((first["inserted"], first["updated"]), (1, 0))
+            self.assertEqual((second["inserted"], second["updated"]), (0, 1))
+            self.assertEqual(wp_import.rollback_sqlite(database, second["batch_id"])["rolled_back_records"], 1)
             db = sqlite3.connect(database)
             row = db.execute("SELECT source_wp_id, status, name FROM cms_artists").fetchone()
-            count = db.execute("SELECT COUNT(*) FROM cms_artists").fetchone()[0]
             db.close()
-        self.assertEqual(row, (101, "draft", "Artist"))
-        self.assertEqual(count, 1)
+            self.assertEqual(row, (101, "draft", "Artist"))
+            self.assertEqual(wp_import.rollback_sqlite(database, first["batch_id"])["rolled_back_records"], 1)
+            db = sqlite3.connect(database)
+            count = db.execute("SELECT COUNT(*) FROM cms_artists").fetchone()[0]
+            states = db.execute("SELECT status FROM cms_import_batches ORDER BY created_at, id").fetchall()
+            db.close()
+        self.assertEqual(count, 0)
+        self.assertEqual(states, [("rolled_back",), ("rolled_back",)])
+
+    def test_batch_rollback_refuses_to_overwrite_later_manual_changes(self):
+        records = {
+            "artists": [{"source_wp_id": 102, "slug": "artist-two", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
+            "events": [],
+            "partners": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "cms.sqlite"
+            db = sqlite3.connect(database)
+            db.executescript((ROOT / "cms" / "schema.sql").read_text(encoding="utf-8"))
+            db.close()
+            batch = wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            db = sqlite3.connect(database)
+            db.execute("UPDATE cms_artists SET name = 'Manual edit' WHERE source_wp_id = 102")
+            db.commit()
+            db.close()
+            with self.assertRaises(wp_import.SafeImportError) as error:
+                wp_import.rollback_sqlite(database, batch["batch_id"])
+            self.assertEqual(str(error.exception), "rollback_conflict")
+            db = sqlite3.connect(database)
+            row = db.execute("SELECT name FROM cms_artists WHERE source_wp_id = 102").fetchone()
+            state = db.execute("SELECT status FROM cms_import_batches WHERE id = ?", (batch["batch_id"],)).fetchone()
+            db.close()
+        self.assertEqual(row, ("Manual edit",))
+        self.assertEqual(state, ("applied",))
 
     def test_html_content_is_text_only(self):
         self.assertEqual(wp_import.clean_text("<p>Hello</p><script>bad()</script><p>World</p>"), "Hello\nWorld")
