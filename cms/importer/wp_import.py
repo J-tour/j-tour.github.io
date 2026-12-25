@@ -6,6 +6,7 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
+import uuid
 
 TICK = chr(96)
 TABLE_COLUMNS = {
@@ -197,51 +198,151 @@ def read_dump(path):
         raise SafeImportError("decompressed_source_too_large")
     return parse_insert_rows(sql, "wp_posts"), parse_insert_rows(sql, "wp_postmeta")
 
-def apply_sqlite(database, records):
-    tables = {
+def _target_tables():
+    return {
         "artists": ("cms_artists", ["source_wp_id", "slug", "name", "name_en", "bio", "bio_en", "focus", "label", "accent", "status", "sort_order"]),
         "events": ("cms_events", ["source_wp_id", "slug", "title", "title_en", "event_date", "event_time", "location", "location_en", "map_url", "description", "description_en", "status", "sort_order"]),
         "partners": ("cms_partners", ["source_wp_id", "slug", "name", "name_en", "description", "description_en", "website", "status", "sort_order"]),
     }
+
+
+def _require_import_schema(db):
+    for table, _ in _target_tables().values():
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+            raise SafeImportError("target_schema_missing")
+    for table in ("cms_import_batches", "cms_import_batch_records"):
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+            raise SafeImportError("import_batch_schema_missing")
+
+
+def apply_sqlite(database, records, source_name):
+    """Apply one local SQLite batch and retain before/after snapshots for rollback."""
     db = sqlite3.connect(database)
+    db.row_factory = sqlite3.Row
+    batch_id = uuid.uuid4().hex
+    counts = {"inserted": 0, "updated": 0}
     try:
-        for table, _ in tables.values():
-            if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
-                raise SafeImportError("target_schema_missing")
+        _require_import_schema(db)
         with db:
-            for collection, (table, columns) in tables.items():
-                names, marks = ", ".join(columns), ", ".join("?" for _ in columns)
-                updates = ", ".join(f"{c}=excluded.{c}" for c in columns if c != "source_wp_id")
+            db.execute(
+                "INSERT INTO cms_import_batches (id, source_name, status) VALUES (?, ?, 'applied')",
+                (batch_id, str(source_name)[:255]),
+            )
+            for collection, (table, columns) in _target_tables().items():
+                names = ", ".join(columns)
+                marks = ", ".join("?" for _ in columns)
+                updates = ", ".join(f"{column}=excluded.{column}" for column in columns if column != "source_wp_id")
                 query = f"INSERT INTO {table} ({names}) VALUES ({marks}) ON CONFLICT(source_wp_id) DO UPDATE SET {updates}"
+                select = f"SELECT {names} FROM {table} WHERE source_wp_id = ?"
                 for record in records[collection]:
-                    db.execute(query, [record.get(c, "") for c in columns])
+                    before_row = db.execute(select, (record["source_wp_id"],)).fetchone()
+                    before = dict(before_row) if before_row else None
+                    db.execute(query, [record.get(column, "") for column in columns])
+                    after = dict(db.execute(select, (record["source_wp_id"],)).fetchone())
+                    operation = "updated" if before is not None else "inserted"
+                    counts[operation] += 1
+                    db.execute(
+                        """INSERT INTO cms_import_batch_records
+                        (batch_id, collection, source_wp_id, operation, before_json, after_json)
+                        VALUES (?, ?, ?, ?, ?, ?)""",
+                        (
+                            batch_id, collection, record["source_wp_id"], operation,
+                            json.dumps(before, ensure_ascii=False) if before is not None else None,
+                            json.dumps(after, ensure_ascii=False),
+                        ),
+                    )
+        return {"batch_id": batch_id, **counts}
     finally:
         db.close()
 
+
+def rollback_sqlite(database, batch_id):
+    """Rollback a local import batch only if none of its rows changed afterwards."""
+    db = sqlite3.connect(database)
+    db.row_factory = sqlite3.Row
+    rolled_back = 0
+    try:
+        _require_import_schema(db)
+        batch = db.execute("SELECT id, status FROM cms_import_batches WHERE id = ?", (batch_id,)).fetchone()
+        if not batch:
+            raise SafeImportError("import_batch_not_found")
+        if batch["status"] != "applied":
+            raise SafeImportError("import_batch_not_applied")
+        entries = db.execute(
+            "SELECT collection, source_wp_id, before_json, after_json FROM cms_import_batch_records WHERE batch_id = ? ORDER BY collection, source_wp_id",
+            (batch_id,),
+        ).fetchall()
+        with db:
+            for entry in entries:
+                table, columns = _target_tables()[entry["collection"]]
+                names = ", ".join(columns)
+                current_row = db.execute(
+                    f"SELECT {names} FROM {table} WHERE source_wp_id = ?",
+                    (entry["source_wp_id"],),
+                ).fetchone()
+                after = json.loads(entry["after_json"])
+                if current_row is None or dict(current_row) != after:
+                    raise SafeImportError("rollback_conflict")
+                if entry["before_json"] is None:
+                    result = db.execute(
+                        f"DELETE FROM {table} WHERE source_wp_id = ?",
+                        (entry["source_wp_id"],),
+                    )
+                else:
+                    before = json.loads(entry["before_json"])
+                    assignments = ", ".join(f"{column} = ?" for column in columns if column != "source_wp_id")
+                    values = [before[column] for column in columns if column != "source_wp_id"]
+                    result = db.execute(
+                        f"UPDATE {table} SET {assignments} WHERE source_wp_id = ?",
+                        (*values, entry["source_wp_id"]),
+                    )
+                if result.rowcount != 1:
+                    raise SafeImportError("rollback_conflict")
+                rolled_back += 1
+            db.execute(
+                "UPDATE cms_import_batches SET status = 'rolled_back', rolled_back_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'applied'",
+                (batch_id,),
+            )
+        return {"batch_id": batch_id, "rolled_back_records": rolled_back}
+    finally:
+        db.close()
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Dry-run-first J-TOUR WordPress importer")
-    parser.add_argument("source", type=Path, help="WordPress .sql or .sql.gz dump")
-    parser.add_argument("--apply", action="store_true", help="write to a local SQLite CMS database")
+    parser.add_argument("source", type=Path, nargs="?", help="WordPress .sql or .sql.gz dump")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true", help="write to a local SQLite CMS database")
+    mode.add_argument("--rollback-batch", help="roll back a previously applied local SQLite batch")
     parser.add_argument("--sqlite", type=Path, help="local SQLite database initialized with cms/schema.sql")
-    parser.add_argument("--report", type=Path, help="write sanitized JSON plan and content records")
+    parser.add_argument("--report", type=Path, help="write sanitized JSON plan or operation report")
     args = parser.parse_args(argv)
-    if args.apply and not args.sqlite:
-        parser.error("--apply requires --sqlite")
-    if args.sqlite and not args.apply:
-        parser.error("--sqlite requires --apply")
+    if (args.apply or args.rollback_batch) and not args.sqlite:
+        parser.error("--apply/--rollback-batch requires --sqlite")
+    if args.sqlite and not (args.apply or args.rollback_batch):
+        parser.error("--sqlite requires --apply or --rollback-batch")
+    if args.rollback_batch and args.source:
+        parser.error("source must be omitted with --rollback-batch")
+    if not args.rollback_batch and not args.source:
+        parser.error("source is required for dry-run or --apply")
     try:
-        posts, metadata = read_dump(args.source)
-        records, report = normalize_records(posts, metadata)
-        if args.apply:
-            apply_sqlite(args.sqlite, records)
-            report["applied_to_local_sqlite"] = True
+        if args.rollback_batch:
+            report = {"rollback": rollback_sqlite(args.sqlite, args.rollback_batch)}
+            output = {"report": report}
         else:
-            report["dry_run"] = True
+            posts, metadata = read_dump(args.source)
+            records, report = normalize_records(posts, metadata)
+            if args.apply:
+                applied = apply_sqlite(args.sqlite, records, args.source.name)
+                report.update({"applied_to_local_sqlite": True, **applied})
+            else:
+                report["dry_run"] = True
+            output = {"report": report, "records": records}
         if args.report:
-            args.report.write_text(json.dumps({"report": report, "records": records}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            args.report.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0
-    except (OSError, UnicodeError, sqlite3.Error, SafeImportError) as error:
+    except (OSError, UnicodeError, sqlite3.Error, ValueError, SafeImportError) as error:
         code = str(error) if isinstance(error, SafeImportError) else "import_failed"
         print(json.dumps({"error": code}), file=sys.stderr)
         return 2
