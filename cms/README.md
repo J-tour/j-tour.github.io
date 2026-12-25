@@ -28,6 +28,7 @@ From repository root:
 node --check cms/src/index.mjs
 node --check cms/src/authorization.mjs
 node --test cms/tests/*.test.mjs
+python3 -m unittest cms.tests.migrations_test
 ```
 
 For local Worker testing, install Wrangler in this package and run `npm run dev`. The zero UUID in `wrangler.jsonc` is a placeholder for local development only; it must never be used for deployment.
@@ -41,6 +42,7 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 - The API enforces draft/rejected → submitted → approved/rejected → published → archived transitions, with an audit row for each successful transition. Artists/partners can submit only their own records; reviewers approve/reject; Content Admin/Super Admin publish approved records.
 - The admin UI exposes role-appropriate workflow actions and displays editorial state. Events are staff-managed; external artist/partner accounts cannot access event records.
 - The API and UI support narrow PATCH updates for artist, partner and staff-managed event records. Submitted, approved, published and archived records are locked from content PATCH.
+- The SQLite migration test suite upgrades a synthetic pre-workflow database, verifies row/foreign-key/index/status preservation, checks fresh-schema parity, and simulates a failed migration to verify rollback. It never reads the supplied WordPress dump.
 - No production importer is included. WordPress SQL import remains dry-run-first and allowlist-only.
 - Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
 - CSRF/origin hardening and workflow audit logging are implemented. Remaining production blockers include user lifecycle management, media uploads, pagination, relationship checks, rate limiting, D1 integration tests and real Cloudflare Access E2E.
