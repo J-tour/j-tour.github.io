@@ -80,7 +80,7 @@ class EditorialMigrationTests(unittest.TestCase):
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         try:
-            db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+            db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         except sqlite3.IntegrityError:
             db.rollback()
         else:
