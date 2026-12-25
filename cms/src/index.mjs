@@ -216,7 +216,7 @@ async function readPageAudit(db, page) {
 async function updatePage(request, db, user, slug) {
   if (!PAGE_EDIT_ROLES.has(user.role)) return json({ error: "forbidden" }, 403);
   if (!PAGE_KEYS.has(slug)) return json({ error: "not_found" }, 404);
-  const page = await db.prepare("SELECT id, status, updated_at FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
+  const page = await db.prepare("SELECT id, status, revision FROM cms_pages WHERE slug = ? LIMIT 1").bind(slug).first();
   if (!page) return json({ error: "not_found" }, 404);
   if (!["draft", "rejected"].includes(page.status)) return json({ error: "page_locked_for_editing" }, 409);
   const parsed = await readJson(request, 32768);
@@ -237,18 +237,18 @@ async function updatePage(request, db, user, slug) {
     blocks = normalizePageBlocks(body.blocks);
     if (!blocks) return json({ error: "invalid_blocks" }, 400);
   }
-  pageFields.push("updated_at = CURRENT_TIMESTAMP");
+  pageFields.push("updated_at = CURRENT_TIMESTAMP", "revision = revision + 1");
   const statements = [
-    db.prepare("UPDATE cms_pages SET " + pageFields.join(", ") + " WHERE id = ? AND status IN ('draft','rejected') AND updated_at = ?")
-      .bind(...pageValues, page.id, page.updated_at),
+    db.prepare("UPDATE cms_pages SET " + pageFields.join(", ") + " WHERE id = ? AND status IN ('draft','rejected') AND revision = ?")
+      .bind(...pageValues, page.id, page.revision),
   ];
   if (blocks !== null) {
-    statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ? AND EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected'))").bind(page.id, page.id));
-    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected'))")
-      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type, page.id)));
+    statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ? AND EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)").bind(page.id, page.id, page.revision + 1));
+    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)")
+      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type, page.id, page.revision + 1)));
   }
-  statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) SELECT ?, ?, 'update', ?, ?, '' WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND updated_at = CURRENT_TIMESTAMP)")
-    .bind(user.id, page.id, page.status, page.status, page.id));
+  statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) SELECT ?, ?, 'update', ?, ?, '' WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)")
+    .bind(user.id, page.id, page.status, page.status, page.id, page.revision + 1));
   const results = await db.batch(statements);
   if (!results?.[0]?.meta || results[0].meta.changes !== 1) return json({ error: "state_conflict" }, 409);
   return json({ ok: true });
