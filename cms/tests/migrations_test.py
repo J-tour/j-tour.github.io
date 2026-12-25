@@ -41,7 +41,7 @@ class EditorialMigrationTests(unittest.TestCase):
         db.commit()
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
-        db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
 
         artist = db.execute(
             "SELECT source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order FROM cms_artists"
@@ -80,7 +80,7 @@ class EditorialMigrationTests(unittest.TestCase):
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         with self.assertRaises(sqlite3.OperationalError):
-            db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+            db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
 
         self.assertEqual(db.execute("SELECT slug, status FROM cms_artists").fetchone(), ("keep-me", "draft"))
         columns = {row[1] for row in db.execute("PRAGMA table_info(cms_artists)")}
@@ -92,6 +92,8 @@ class EditorialMigrationTests(unittest.TestCase):
 
     def test_fresh_schema_matches_migrated_status_and_audit_contract(self):
         db = database()
+        migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
         schema = (ROOT / "cms" / "schema.sql").read_text(encoding="utf-8")
         fresh = sqlite3.connect(":memory:")
         fresh.execute("PRAGMA foreign_keys = ON")
@@ -104,13 +106,14 @@ class EditorialMigrationTests(unittest.TestCase):
         }
         self.assertEqual(migrated_tables, fresh_tables)
         for table in ("cms_artists", "cms_partners", "cms_events"):
-            migrated_status = next(row[4] for row in db.execute(f"PRAGMA table_info({table})") if row[1] == "status")
-            fresh_status = next(row[4] for row in fresh.execute(f"PRAGMA table_info({table})") if row[1] == "status")
-            self.assertEqual(migrated_status, fresh_status)
-        self.assertEqual(
-            {row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='index'")},
-            {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index'")} | {"sqlite_autoindex_cms_audit_log_1", "sqlite_autoindex_cms_audit_log_2"},
-        )
+            migrated_sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()[0]
+            fresh_sql = fresh.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()[0]
+            self.assertEqual(migrated_sql, fresh_sql)
+            for state in ("approved", "rejected"):
+                self.assertIn(state, migrated_sql)
+        migrated_indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_cms_%'")}
+        fresh_indexes = {row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_cms_%'")}
+        self.assertEqual(migrated_indexes, fresh_indexes)
 
 
 if __name__ == "__main__":
