@@ -41,7 +41,7 @@ The allowlisted importer is `importer/wp_import.py`. It reads only `wp_posts` an
 python3 cms/importer/wp_import.py /path/to/export.sql.gz --report /tmp/jtour-import-plan.json
 ```
 
-To test an import against a local SQLite database only, initialize it from `cms/schema.sql` and pass both `--apply --sqlite /path/to/local.sqlite`. Source-published records are imported as `draft` so they cannot become public without editorial review. This importer does not connect to Cloudflare or hosted D1. See `docs/CMS-MIGRATION.md` for the verified source inventory and exclusions.
+To test an import against a local SQLite database only, initialize it from `cms/schema.sql` and pass both `--apply --sqlite /path/to/local.sqlite`. Each apply creates a batch ID and stores before/after snapshots. Roll back with `python3 cms/importer/wp_import.py --rollback-batch BATCH_ID --sqlite /path/to/local.sqlite`. Rollback refuses to overwrite rows changed after the batch. Source-published records are imported as `draft` so they cannot become public without editorial review. This importer does not connect to Cloudflare or hosted D1. See `docs/CMS-MIGRATION.md` for the verified source inventory and exclusions.
 
 ## Manual setup intentionally deferred
 
