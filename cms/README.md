@@ -63,3 +63,8 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 Migration `0006_pages_and_typed_blocks.sql` adds the four approved page keys (`home`, `about`, `events`, `booking`) and ordered typed blocks. Supported block types are section headings, plain text and a closed set of dynamic content renderers. The schema rejects arbitrary Elementor widget types and unknown dynamic block identifiers. Raw Elementor HTML/JSON is never rendered or returned by the public API.
 
 The public `GET /api/public/content` contract is version 2 and includes only published pages and their typed blocks, alongside the published artists, events and partners. Draft pages and internal ownership/status fields are excluded. Page editing/import and media attachment handling remain separate follow-up work.
+
+
+### Page authoring and editorial workflow
+
+Migrations `0006_pages_and_typed_blocks.sql` and `0007_page_audit.sql` seed the four fixed page records, add revision-based optimistic concurrency, and record page editing/workflow actions. Staff roles can list pages; Content Admin, Super Admin and Editor can edit draft/rejected page titles and typed blocks; Reviewer can review and approve/reject; only Content Admin/Super Admin can publish/archive. Mutations require same-origin requests and use server-side role checks. The static admin includes a page editor for headings, plain text and allowlisted dynamic blocks, including block ordering. This does not import or render raw Elementor markup.
