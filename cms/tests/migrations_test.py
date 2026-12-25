@@ -75,7 +75,7 @@ class EditorialMigrationTests(unittest.TestCase):
         db.execute("INSERT INTO cms_users(email, role) VALUES ('artist@example.test', 'artist')")
         db.execute("INSERT INTO cms_artists(slug, name, status, owner_user_id) VALUES ('keep-me', 'Keep Me', 'draft', 1)")
         db.execute("CREATE TABLE migration_collision (id INTEGER)")
-        db.execute("CREATE INDEX idx_cms_artists_owner ON migration_collision(id)")
+        db.execute("CREATE INDEX idx_cms_audit_record ON migration_collision(id)")
         db.commit()
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
