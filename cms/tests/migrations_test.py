@@ -79,8 +79,12 @@ class EditorialMigrationTests(unittest.TestCase):
         db.commit()
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
-        with self.assertRaises(sqlite3.OperationalError):
+        try:
             db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
+        except sqlite3.OperationalError:
+            db.rollback()
+        else:
+            self.fail("the deliberate migration index collision should fail")
 
         self.assertEqual(db.execute("SELECT slug, status FROM cms_artists").fetchone(), ("keep-me", "draft"))
         columns = {row[1] for row in db.execute("PRAGMA table_info(cms_artists)")}
