@@ -123,7 +123,8 @@ async function transitionRecord(request, db, user, collection, id) {
   }
   const note = body.note === undefined ? "" : body.note;
   if (typeof note !== "string" || note.length > 1000) return json({ error: "invalid_note" }, 400);
-  const record = await db.prepare(`SELECT id, owner_user_id, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
+  const ownerColumn = collection === "events" ? "NULL AS owner_user_id" : "owner_user_id";
+  const record = await db.prepare(`SELECT id, ${ownerColumn}, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   const nextStatus = workflowTransition(user, collection, record, body.action);
   if (!nextStatus) return json({ error: "transition_forbidden" }, 403);
