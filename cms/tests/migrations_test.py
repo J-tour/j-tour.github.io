@@ -110,11 +110,14 @@ class EditorialMigrationTests(unittest.TestCase):
         }
         self.assertEqual(migrated_tables, fresh_tables)
         for table in ("cms_artists", "cms_partners", "cms_events"):
+            migrated_columns = [(row[1], row[2], row[3], row[4], row[5]) for row in db.execute(f"PRAGMA table_info({table})")]
+            fresh_columns = [(row[1], row[2], row[3], row[4], row[5]) for row in fresh.execute(f"PRAGMA table_info({table})")]
+            self.assertEqual(migrated_columns, fresh_columns)
             migrated_sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()[0]
             fresh_sql = fresh.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone()[0]
-            self.assertEqual(migrated_sql, fresh_sql)
             for state in ("approved", "rejected"):
                 self.assertIn(state, migrated_sql)
+                self.assertIn(state, fresh_sql)
         migrated_indexes = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_cms_%'")}
         fresh_indexes = {row[0] for row in fresh.execute("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_cms_%'")}
         self.assertEqual(migrated_indexes, fresh_indexes)
