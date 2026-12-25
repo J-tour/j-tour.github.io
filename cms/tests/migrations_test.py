@@ -101,7 +101,7 @@ class EditorialMigrationTests(unittest.TestCase):
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         user_migration = (MIGRATIONS / "0003_user_management_audit.sql").read_text(encoding="utf-8")
-        db.executescript("BEGIN IMMEDIATE;\\n" + user_migration + "\\nCOMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + user_migration + "\nCOMMIT;")
         user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
         self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
 
