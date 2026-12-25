@@ -15,7 +15,7 @@ TABLE_COLUMNS = {
 COLLECTIONS = {"jt_member": "artists", "jt_event": "events", "jt_partner": "partners"}
 META_KEYS = {
     "jt_member": {"jt_bio", "jt_bio_en", "jt_focus", "jt_label", "jt_accent"},
-    "jt_event": {"jt_title_en", "jt_event_date", "jt_location", "jt_location_en", "jt_map", "jt_note", "jt_note_en"},
+    "jt_event": {"jt_title_en", "jt_event_date", "jt_date", "jt_location", "jt_location_en", "jt_map", "jt_note", "jt_note_en"},
     "jt_partner": {"jt_url", "jt_caption", "jt_caption_en"},
 }
 MAX_SOURCE_BYTES = 32 * 1024 * 1024
@@ -177,7 +177,7 @@ def normalize_records(posts, metadata):
             except ValueError:
                 report["invalid"]["invalid_event_date"] = report["invalid"].get("invalid_event_date", 0) + 1
                 continue
-            record = {**base, "title": title, "title_en": clean_text(meta.get("jt_title_en"), 300), "event_date": date, "location": clean_text(meta.get("jt_location"), 500), "location_en": clean_text(meta.get("jt_location_en"), 500), "map_url": safe_https(meta.get("jt_map")), "description": clean_text(meta.get("jt_note")) or content, "description_en": clean_text(meta.get("jt_note_en"))}
+            record = {**base, "title": title, "title_en": clean_text(meta.get("jt_title_en"), 300), "event_date": date, "event_time": clean_text(meta.get("jt_date"), 120), "location": clean_text(meta.get("jt_location"), 500), "location_en": clean_text(meta.get("jt_location_en"), 500), "map_url": safe_https(meta.get("jt_map")), "description": clean_text(meta.get("jt_note")) or content, "description_en": clean_text(meta.get("jt_note_en"))}
         else:
             record = {**base, "name": title, "name_en": "", "description": clean_text(meta.get("jt_caption")) or content, "description_en": clean_text(meta.get("jt_caption_en")), "website": safe_https(meta.get("jt_url"))}
         records[collection].append(record)
@@ -200,7 +200,7 @@ def read_dump(path):
 def apply_sqlite(database, records):
     tables = {
         "artists": ("cms_artists", ["source_wp_id", "slug", "name", "name_en", "bio", "bio_en", "focus", "label", "accent", "status", "sort_order"]),
-        "events": ("cms_events", ["source_wp_id", "slug", "title", "title_en", "event_date", "location", "location_en", "map_url", "description", "description_en", "status", "sort_order"]),
+        "events": ("cms_events", ["source_wp_id", "slug", "title", "title_en", "event_date", "event_time", "location", "location_en", "map_url", "description", "description_en", "status", "sort_order"]),
         "partners": ("cms_partners", ["source_wp_id", "slug", "name", "name_en", "description", "description_en", "website", "status", "sort_order"]),
     }
     db = sqlite3.connect(database)
