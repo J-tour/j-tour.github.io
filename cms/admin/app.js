@@ -27,7 +27,7 @@ function editableFields(section) {
   if (["super_admin", "content_admin", "editor"].includes(currentUser?.role)) {
     if (section === "artists") return ["name", "name_en", "bio", "bio_en", "focus"];
     if (section === "partners") return ["name", "name_en", "description", "description_en", "website"];
-    if (section === "events") return ["title", "title_en", "event_date", "location", "location_en", "map_url", "description", "description_en"];
+    if (section === "events") return ["title", "title_en", "event_date", "event_time", "location", "location_en", "map_url", "description", "description_en"];
   }
   if (section === "artists" && currentUser?.role === "artist") return ["bio", "bio_en", "focus"];
   if (section === "partners" && currentUser?.role === "partner") return ["description", "description_en", "website"];
@@ -38,7 +38,7 @@ const labels = {
   name: "藝人／夥伴名稱", name_en: "英文名稱", bio: "簡介", bio_en: "英文簡介",
   focus: "演出特色", description: "介紹", description_en: "英文介紹",
   website: "官方網站（HTTPS）", title: "活動名稱", title_en: "英文活動名稱",
-  event_date: "活動日期", location: "地點", location_en: "英文地點",
+  event_date: "活動日期", event_time: "活動時間", location: "地點", location_en: "英文地點",
   map_url: "地圖連結（HTTPS）",
 };
 const statusLabels = {
