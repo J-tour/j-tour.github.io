@@ -1,3 +1,5 @@
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const safeExternalUrl=value=>{try{const url=new URL(value);return url.protocol==="https:"?url.href:"#";}catch{return "#";}};
 const members=[
 {name:"Dipsy",label:"DIPSY",initial:"D",bio:"絕世美聲，擅長透過溫暖的聲線感動人心，傳遞正念，療癒群眾。",en:"A breathtaking voice. His warm tone moves hearts, spreads positivity and heals the crowd."},
 {name:"家齊",label:"家齊",initial:"齊",bio:"頂尖的撥弦樂器演奏家，彈指之間通透的音色行雲流水。",en:"A top-notch string player. Clear, flowing tones glide from his fingertips."},
@@ -14,8 +16,8 @@ const events=[
 ];
 events.sort((a,b)=>Number(b.year+b.date.replace(".",""))-Number(a.year+a.date.replace(".","")));
 const memberRoot=document.querySelector(".member-grid");
-memberRoot.innerHTML=members.map(m=>`<article class="member"><div class="portrait" aria-label="${m.name} 肖像圖片待補">${m.initial}</div><span class="label">${m.label}</span><h3>${m.name}</h3><p>${m.bio}</p><p class="en">${m.en}</p><div class="missing-note">原始肖像附件待補</div></article>`).join("");
-document.querySelector(".events-grid").innerHTML=events.map(e=>`<article class="event"><div class="event-date">${e.date}<small>${e.year}</small></div><div><h3>${e.title}</h3>${e.en?`<p>${e.en}</p>`:""}<p>${e.time}　·　${e.place}</p><a href="${e.map}" target="_blank" rel="noopener noreferrer">查看地圖 ↗</a></div></article>`).join("");
+memberRoot.innerHTML=members.map(m=>`<article class="member"><div class="portrait" aria-label="${escapeHtml(m.name)} 肖像圖片待補">${escapeHtml(m.initial)}</div><span class="label">${escapeHtml(m.label)}</span><h3>${escapeHtml(m.name)}</h3><p>${escapeHtml(m.bio)}</p><p class="en">${escapeHtml(m.en)}</p><div class="missing-note">原始肖像附件待補</div></article>`).join("");
+document.querySelector(".events-grid").innerHTML=events.map(e=>`<article class="event"><div class="event-date">${escapeHtml(e.date)}<small>${escapeHtml(e.year)}</small></div><div><h3>${escapeHtml(e.title)}</h3>${e.en?`<p>${escapeHtml(e.en)}</p>`:""}<p>${escapeHtml(e.time)}　·　${escapeHtml(e.place)}</p><a href="${escapeHtml(safeExternalUrl(e.map))}" target="_blank" rel="noopener noreferrer">查看地圖 ↗</a></div></article>`).join("");
 const menu=document.querySelector("#menu");
 menu.addEventListener("click",()=>{const nav=document.querySelector("#navlinks");const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
 document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>{document.querySelector("#navlinks").classList.remove("open");menu.setAttribute("aria-expanded","false");}));
