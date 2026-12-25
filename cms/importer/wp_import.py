@@ -304,10 +304,12 @@ def rollback_sqlite(database, batch_id):
                 if result.rowcount != 1:
                     raise SafeImportError("rollback_conflict")
                 rolled_back += 1
-            db.execute(
+            status_update = db.execute(
                 "UPDATE cms_import_batches SET status = 'rolled_back', rolled_back_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'applied'",
                 (batch_id,),
             )
+            if status_update.rowcount != 1:
+                raise SafeImportError("import_batch_not_applied")
         return {"batch_id": batch_id, "rolled_back_records": rolled_back}
     finally:
         db.close()
