@@ -68,3 +68,8 @@ The public `GET /api/public/content` contract is version 2 and includes only pub
 ### Page authoring and editorial workflow
 
 Migrations `0006_pages_and_typed_blocks.sql` and `0007_page_audit.sql` seed the four fixed page records, add revision-based optimistic concurrency, and record page editing/workflow actions. Staff roles can list pages; Content Admin, Super Admin and Editor can edit draft/rejected page titles and typed blocks; Reviewer can review and approve/reject; only Content Admin/Super Admin can publish/archive. Mutations require same-origin requests and use server-side role checks. The static admin includes a page editor for headings, plain text and allowlisted dynamic blocks, including block ordering. This does not import or render raw Elementor markup.
+
+
+### Public website content client
+
+The public Busker section now consumes the version 2 read-only CMS contract through `public/content.js`. Configure the CMS endpoint in `public/index.html` using the `j-tour-cms-api` meta value only after the public CMS endpoint has been deployed and CORS is allowlisted for the exact production origin. Until then the meta value remains empty and the website uses `public/data/content-fallback.v2.json`, a last-known-good static snapshot. API failures or invalid responses also fall back to that snapshot. No CMS endpoint or DNS route has been configured in this PR.
