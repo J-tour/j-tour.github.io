@@ -24,6 +24,29 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(rows[0]["post_title"], "A, title (with); punctuation")
         self.assertEqual(rows[1]["post_title"], "Escaped 'quote'")
 
+    def test_full_wordpress_rows_parse_without_exporting_private_columns(self):
+        tick = wp_import.TICK
+        sql = (
+            "INSERT INTO " + tick + "wp_posts" + tick + " (" +
+            tick + "ID" + tick + "," + tick + "post_author" + tick + "," +
+            tick + "post_password" + tick + "," + tick + "post_title" + tick + "," +
+            tick + "post_status" + tick + "," + tick + "post_name" + tick + "," +
+            tick + "post_type" + tick + ") VALUES (21,7,'private-hash','Artist','publish','artist','jt_member');"
+        )
+        rows = wp_import.parse_insert_rows(sql, "wp_posts")
+        records, report = wp_import.normalize_records(rows, [])
+        self.assertEqual(report["eligible_total"], 1)
+        self.assertEqual(records["artists"][0]["name"], "Artist")
+        self.assertNotIn("post_password", records["artists"][0])
+        meta_sql = (
+            "INSERT INTO " + tick + "wp_postmeta" + tick + " (" +
+            tick + "meta_id" + tick + "," + tick + "post_id" + tick + "," +
+            tick + "meta_key" + tick + "," + tick + "meta_value" + tick +
+            ") VALUES (1,21,'jt_bio','Public bio');"
+        )
+        meta_rows = wp_import.parse_insert_rows(meta_sql, "wp_postmeta")
+        self.assertEqual(meta_rows[0]["meta_key"], "jt_bio")
+
     def test_only_allowlisted_source_tables_are_accepted(self):
         with self.assertRaises(wp_import.SafeImportError):
             wp_import.parse_insert_rows("SELECT * FROM wp_users", "wp_users")
