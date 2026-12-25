@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS cms_artists (
   focus TEXT NOT NULL DEFAULT '',
   label TEXT NOT NULL DEFAULT '',
   accent TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','published','archived')),
   owner_user_id INTEGER REFERENCES cms_users(id) ON DELETE SET NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS cms_partners (
   description TEXT NOT NULL DEFAULT '',
   description_en TEXT NOT NULL DEFAULT '',
   website TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','published','archived')),
   owner_user_id INTEGER REFERENCES cms_users(id) ON DELETE SET NULL,
   sort_order INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS cms_events (
   map_url TEXT NOT NULL DEFAULT '',
   description TEXT NOT NULL DEFAULT '',
   description_en TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','published','archived')),
   sort_order INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -62,3 +62,17 @@ CREATE INDEX IF NOT EXISTS idx_cms_partners_owner ON cms_partners(owner_user_id)
 CREATE INDEX IF NOT EXISTS idx_cms_artists_public ON cms_artists(status, sort_order);
 CREATE INDEX IF NOT EXISTS idx_cms_partners_public ON cms_partners(status, sort_order);
 CREATE INDEX IF NOT EXISTS idx_cms_events_public ON cms_events(status, event_date);
+
+CREATE TABLE IF NOT EXISTS cms_audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor_user_id INTEGER NOT NULL REFERENCES cms_users(id) ON DELETE RESTRICT,
+  action TEXT NOT NULL CHECK (action IN ('submit','approve','reject','publish','archive')),
+  collection TEXT NOT NULL CHECK (collection IN ('artists','partners','events')),
+  record_id INTEGER NOT NULL,
+  from_status TEXT NOT NULL,
+  to_status TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_cms_audit_record ON cms_audit_log(collection, record_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_cms_audit_actor ON cms_audit_log(actor_user_id, created_at);
