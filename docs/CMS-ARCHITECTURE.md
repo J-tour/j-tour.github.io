@@ -68,3 +68,8 @@ The page model is deliberately fixed-key: `home`, `about`, `events`, and `bookin
 - `POST /api/pages/{fixed-key}/workflow`: submit, approve, reject, publish and archive with role/state enforcement and atomic audit.
 - `GET /api/pages/{fixed-key}/audit`: Super Admin, Content Admin and Reviewer only.
 - Revision conflicts and non-editable states fail closed. External Artist/Partner roles cannot list or mutate pages.
+
+
+## Public website client and fallback
+
+`public/content.js` validates the version 2 public payload before the Busker page uses it. The endpoint is configured through the `j-tour-cms-api` meta tag. An empty value keeps the current website independent and loads `public/data/content-fallback.v2.json`; a configured endpoint is fetched without credentials, and failures/invalid payloads fall back to the static last-known-good snapshot. Production endpoint configuration remains a separate release step after CORS and Access/D1 verification.
