@@ -71,7 +71,7 @@ The first importer implementation is `cms/importer/wp_import.py`. It parses only
 python3 cms/importer/wp_import.py /path/to/export.sql.gz --report /tmp/jtour-import-plan.json
 ```
 
-The default is report-only. A local SQLite apply requires both `--apply` and `--sqlite`, and the target must already have `cms/schema.sql` applied. Each apply creates a batch ID and stores before/after snapshots for each target record. Roll back with `python3 cms/importer/wp_import.py --rollback-batch BATCH_ID --sqlite /path/to/local.sqlite`; rollback is atomic and refuses to overwrite any row changed after the batch. Every imported record is forced to `draft`, including source records that were published in WordPress. This prevents an import from publishing content before a reviewer checks the mapping. This tool does not connect to Cloudflare or hosted D1.
+The default is report-only. A local SQLite apply requires both `--apply` and `--sqlite`, and the target must already have `cms/schema.sql` applied. Each apply creates a batch ID and stores before/after snapshots for each target record. Roll back with `python3 cms/importer/wp_import.py --rollback-batch BATCH_ID --sqlite /path/to/local.sqlite`; rollback is atomic and refuses to overwrite any row changed after the batch. New records and records whose mapped content changes are set to `draft`, including source records that were published in WordPress. Unchanged reimports preserve the existing CMS editorial state, avoiding accidental demotion of already-reviewed content. This tool does not connect to Cloudflare or hosted D1.
 
 ## Migration sequence
 
