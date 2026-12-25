@@ -20,7 +20,7 @@ function setup() {
           if (sql.includes("FROM cms_users") && sql.includes("WHERE id")) return users.find((u) => u.id === this.values[0]) || null;
           return null;
         },
-        async all() { return { results: users.map(({ ...u }) => u) }; },
+        async all() { return { results: sql.includes("cms_user_audit_log") ? audit.map((values) => ({ action: "update", actor_email: "root@example.test", subject_email: "artist@example.test", from_role: "artist", to_role: "editor", from_active: 1, to_active: 0, created_at: "2026-12-25" })) : users.map(({ ...u }) => u) }; },
       };
     },
     async batch(statements) {
@@ -123,4 +123,13 @@ test("cross-origin user-management writes are rejected", async () => {
   });
   const response = await worker.fetch(req, { DB: db }, rootCtx);
   assert.equal(response.status, 403);
+});
+
+test("user audit history is restricted to super admins", async () => {
+  const db = setup();
+  const denied = await worker.fetch(request("/api/admin/user-audit"), { DB: db }, artistCtx);
+  assert.equal(denied.status, 403);
+  const allowed = await worker.fetch(request("/api/admin/user-audit"), { DB: db }, rootCtx);
+  assert.equal(allowed.status, 200);
+  assert.ok(Array.isArray((await allowed.json()).items));
 });
