@@ -42,6 +42,7 @@ async function serveAdminAssets(request, env) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+// Cross-origin access is read-only. Mutations are always same-origin to prevent CSRF.
 function safeOrigin(request, env) {
   const origin = request.headers.get("origin");
   if (!origin) return {};
@@ -49,20 +50,33 @@ function safeOrigin(request, env) {
   if (!allowed.has(origin)) return {};
   return {
     "access-control-allow-origin": origin,
-    "access-control-allow-methods": "GET, PATCH, OPTIONS",
+    "access-control-allow-methods": "GET, OPTIONS",
     "access-control-allow-headers": "content-type",
     "vary": "Origin",
   };
 }
 
+function hasSameOrigin(request) {
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return false;
+  const fetchSite = request.headers.get("sec-fetch-site");
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
+  return true;
+}
+
 async function resolveUser(ctx, db) {
-  if (!ctx?.access) return null;
-  const identity = await ctx.access.getIdentity();
-  const email = String(identity?.email || "").trim().toLowerCase();
-  if (!email) return null;
-  return db.prepare(
-    "SELECT id, email, role, active FROM cms_users WHERE email = ? LIMIT 1",
-  ).bind(email).first();
+  try {
+    if (!ctx?.access) return null;
+    const identity = await ctx.access.getIdentity();
+    const email = String(identity?.email || "").trim().toLowerCase();
+    if (!email) return null;
+    return await db.prepare(
+      "SELECT id, email, role, active FROM cms_users WHERE email = ? LIMIT 1",
+    ).bind(email).first();
+  } catch {
+    // Access identity failures must fail closed as unauthenticated, not expose a 500.
+    return null;
+  }
 }
 
 async function publicContent(db) {
@@ -90,7 +104,7 @@ async function listCollection(db, user, collection) {
 
 async function updateRecord(request, db, user, collection, id) {
   const config = COLLECTIONS[collection];
-  if (!config || !/^\d+$/.test(id)) return json({ error: "not_found" }, 404);
+  if (!config || !/^\\d+$/.test(id)) return json({ error: "not_found" }, 404);
   const record = await db.prepare(`SELECT id, owner_user_id FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   if (!canUpdateRecord(user, collection, record)) return json({ error: "forbidden" }, 403);
@@ -140,17 +154,18 @@ export default {
     }
 
     const user = await resolveUser(ctx, env.DB);
-    if (!user || !user.active) return json({ error: "authentication_required" }, 401, headers);
+    if (!user || user.active !== 1) return json({ error: "authentication_required" }, 401, headers);
 
     if (request.method === "GET" && url.pathname === "/api/me") {
       return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
     }
-    if (request.method === "GET" && /^\/api\/(artists|partners|events)$/.test(url.pathname)) {
+    if (request.method === "GET" && /^\\/api\\/(artists|partners|events)$/.test(url.pathname)) {
       const collection = url.pathname.split("/")[2];
       return listCollection(env.DB, user, collection);
     }
-    const match = url.pathname.match(/^\/api\/(artists|partners)\/(\d+)$/);
+    const match = url.pathname.match(/^\\/api\\/(artists|partners)\\/(\\d+)$/);
     if (request.method === "PATCH" && match) {
+      if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
       return updateRecord(request, env.DB, user, match[1], match[2]);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404, headers);
