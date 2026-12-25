@@ -10,7 +10,7 @@ const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
 const COLLECTIONS = {
   artists: { table: "cms_artists", fields: "id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id", publicFields: "id, slug, name, name_en, bio, bio_en, focus, label, accent" },
   partners: { table: "cms_partners", fields: "id, slug, name, name_en, description, description_en, website, status, owner_user_id", publicFields: "id, slug, name, name_en, description, description_en, website" },
-  events: { table: "cms_events", fields: "id, slug, title, title_en, event_date, location, location_en, map_url, description, description_en, status", publicFields: "id, slug, title, title_en, event_date, location, location_en, map_url, description, description_en" },
+  events: { table: "cms_events", fields: "id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en, status", publicFields: "id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en" },
 };
 
 function json(data, status = 200, extraHeaders = {}) {
@@ -60,7 +60,7 @@ async function resolveUser(ctx, db) {
 async function publicContent(db) {
   const [artists, events, partners] = await Promise.all([
     db.prepare("SELECT id, slug, name, name_en, bio, bio_en, focus, label, accent FROM cms_artists WHERE status = 'published' ORDER BY sort_order, id").all(),
-    db.prepare("SELECT id, slug, title, title_en, event_date, location, location_en, map_url, description, description_en FROM cms_events WHERE status = 'published' ORDER BY event_date, id").all(),
+    db.prepare("SELECT id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en FROM cms_events WHERE status = 'published' ORDER BY event_date, id").all(),
     db.prepare("SELECT id, slug, name, name_en, description, description_en, website FROM cms_partners WHERE status = 'published' ORDER BY sort_order, id").all(),
   ]);
   return { version: 1, artists: artists.results, events: events.results, partners: partners.results };
