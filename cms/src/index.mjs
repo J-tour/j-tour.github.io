@@ -81,7 +81,8 @@ async function listCollection(db, user, collection) {
 async function updateRecord(request, db, user, collection, id) {
   const config = COLLECTIONS[collection];
   if (!config || !/^\d+$/.test(id)) return json({ error: "not_found" }, 404);
-  const record = await db.prepare(`SELECT id, owner_user_id, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
+  const ownerColumn = collection === "events" ? "NULL AS owner_user_id" : "owner_user_id";
+  const record = await db.prepare(`SELECT id, ${ownerColumn}, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(id)).first();
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   if (!canUpdateRecord(user, collection, record)) return json({ error: "forbidden" }, 403);
   if (record.status === "submitted" || record.status === "approved" || record.status === "published" || record.status === "archived") {
