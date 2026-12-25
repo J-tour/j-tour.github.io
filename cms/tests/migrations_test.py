@@ -46,6 +46,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + user_migration + "\nCOMMIT;")
         event_migration = (MIGRATIONS / "0004_event_time.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + event_migration + "\nCOMMIT;")
+        import_migration = (MIGRATIONS / "0005_import_batches.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + import_migration + "\nCOMMIT;")
 
         artist = db.execute(
             "SELECT source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order FROM cms_artists"
@@ -108,6 +110,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + user_migration + "\nCOMMIT;")
         event_migration = (MIGRATIONS / "0004_event_time.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + event_migration + "\nCOMMIT;")
+        import_migration = (MIGRATIONS / "0005_import_batches.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + import_migration + "\nCOMMIT;")
         user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
         self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
 
