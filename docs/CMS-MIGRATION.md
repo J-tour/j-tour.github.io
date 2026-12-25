@@ -34,6 +34,10 @@ The importer must select by explicit post type and status. Never import every po
 
 The raw SQL dump must remain outside Git and must never be exposed through an import endpoint or CI artifact with public access.
 
+### Verified source inventory (uploaded export)
+
+The inspected export contains 95 WordPress post rows: 6 published `jt_member`, 4 published `jt_event`, 1 published `jt_partner`, 5 published `page`, 41 inherited attachments, plus system records and revisions. The current importer handles only the three J-TOUR custom post types. Published pages remain excluded until their individual page-to-block mappings are approved; attachment rows are metadata only and no media bytes were included in this SQL archive.
+
 ## Transform rules
 
 - Preserve stable source IDs as migration references; generate durable CMS IDs/slug keys and store a migration map for reconciliation.
@@ -58,6 +62,16 @@ The SQL contains attachment records and metadata but does not prove that origina
 - Reconciliation report maps every eligible source record to one target record.
 - Support rollback by migration batch ID and re-import after correction.
 - Unit fixtures cover malformed SQL rows, duplicate IDs, unpublished posts, unknown metadata, hostile HTML, invalid URLs, invalid dates, and missing media.
+
+## Importer implementation
+
+The first importer implementation is `cms/importer/wp_import.py`. It parses only exact `wp_posts` and `wp_postmeta` INSERT statements as data; it never executes SQL and never reads user, options, comments, Elementor, or other tables. Run a local dry-run with:
+
+```sh
+python3 cms/importer/wp_import.py /path/to/export.sql.gz --report /tmp/jtour-import-plan.json
+```
+
+The default is report-only. A local SQLite apply requires both `--apply` and `--sqlite`, and the target must already have `cms/schema.sql` applied. Every imported record is forced to `draft`, including source records that were published in WordPress. This prevents an import from publishing content before a reviewer checks the mapping. This tool does not connect to Cloudflare or hosted D1.
 
 ## Migration sequence
 
