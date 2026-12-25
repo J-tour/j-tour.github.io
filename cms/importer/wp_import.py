@@ -117,8 +117,8 @@ def clean_text(value, limit=5000):
     parser = TextOnly()
     parser.feed(str(value))
     parser.close()
-    text = html.unescape("".join(parser.parts))
-    return re.sub(r"\n{3,}", "\n\n", re.sub(r"[ \t]+\n", "\n", text)).strip()[:limit]
+    text = "".join(parser.parts)
+    return re.sub(r"\n{2,}", "\n", re.sub(r"[ \t]+\n", "\n", text)).strip()[:limit]
 
 def safe_https(value):
     value = clean_text(value, 2048).strip()
