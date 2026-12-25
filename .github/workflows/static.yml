@@ -29,6 +29,7 @@ jobs:
           node --check cms/src/authorization.mjs
           node --check cms/admin/app.js
           node --test cms/tests/*.test.mjs
+          python3 -m unittest cms.tests.migrations_test
           npm run build
       - name: Upload site only
         uses: actions/upload-pages-artifact@v3
