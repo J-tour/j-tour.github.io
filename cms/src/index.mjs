@@ -154,7 +154,7 @@ export default {
       const collection = url.searchParams.get("collection") || "";
       const recordId = url.searchParams.get("record_id") || "";
       const config = COLLECTIONS[collection];
-      if (!config || !/^\\d+$/.test(recordId)) return json({ error: "invalid_query" }, 400);
+      if (!config || !/^\d+$/.test(recordId)) return json({ error: "invalid_query" }, 400);
       const ownerColumn = collection === "events" ? "NULL AS owner_user_id" : "owner_user_id";
       const record = await env.DB.prepare(`SELECT id, ${ownerColumn}, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(recordId)).first();
       if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
