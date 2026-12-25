@@ -72,6 +72,34 @@ test("public published-content route is available without an admin session", asy
   assert.deepEqual(data, { version: 1, artists: [], events: [], partners: [] });
 });
 
+test("public API returns only published fixed-key pages and typed blocks", async () => {
+  const statements = [];
+  const db = {
+    prepare(sql) {
+      statements.push(sql);
+      return {
+        async all() {
+          if (sql.includes("FROM cms_pages")) return { results: [{ id: 4, slug: "about", title: "關於我們", title_en: "About" }] };
+          if (sql.includes("FROM cms_page_blocks")) return { results: [{ page_id: 4, position: 0, block_type: "dynamic", heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: "members" }] };
+          return { results: [] };
+        },
+      };
+    },
+  };
+  const response = await worker.fetch(new Request("https://admin.example.test/api/public/content"), { DB: db }, {});
+  assert.equal(response.status, 200);
+  const data = await response.json();
+  assert.equal(data.version, 2);
+  assert.deepEqual(data.pages, [{
+    id: 4, slug: "about", title: "關於我們", title_en: "About",
+    blocks: [{ position: 0, block_type: "dynamic", heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: "members" }],
+  }]);
+  assert.ok(statements.some((sql) => sql.includes("cms_pages") && sql.includes("status = 'published'")));
+  assert.ok(statements.some((sql) => sql.includes("cms_page_blocks") && sql.includes("p.status = 'published'")));
+  assert.equal(JSON.stringify(data).includes("owner_user_id"), false);
+  assert.equal(JSON.stringify(data).includes("status"), false);
+});
+
 test("oversized PATCH body is rejected", async () => {
   const request = new Request("https://admin.example.test/api/artists/10", {
     method: "PATCH",
