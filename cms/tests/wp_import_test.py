@@ -132,6 +132,34 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(row, ("Manual edit",))
         self.assertEqual(state, ("applied",))
 
+    def test_reimport_preserves_published_state_until_content_changes(self):
+        records = {
+            "artists": [{"source_wp_id": 104, "slug": "artist-four", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
+            "events": [],
+            "partners": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "cms.sqlite"
+            db = sqlite3.connect(database)
+            db.executescript((ROOT / "cms" / "schema.sql").read_text(encoding="utf-8"))
+            db.close()
+            wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            db = sqlite3.connect(database)
+            db.execute("UPDATE cms_artists SET status = 'published' WHERE source_wp_id = 104")
+            db.commit()
+            db.close()
+            wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            db = sqlite3.connect(database)
+            unchanged_status = db.execute("SELECT status FROM cms_artists WHERE source_wp_id = 104").fetchone()[0]
+            db.close()
+            changed = {"artists": [{**records["artists"][0], "bio": "Changed bio"}], "events": [], "partners": []}
+            wp_import.apply_sqlite(database, changed, "fixture.sql.gz")
+            db = sqlite3.connect(database)
+            changed_status = db.execute("SELECT status FROM cms_artists WHERE source_wp_id = 104").fetchone()[0]
+            db.close()
+        self.assertEqual(unchanged_status, "published")
+        self.assertEqual(changed_status, "draft")
+
     def test_batch_rollback_detects_later_owner_assignment(self):
         records = {
             "artists": [{"source_wp_id": 103, "slug": "artist-three", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
