@@ -132,6 +132,7 @@ export default {
     if (request.method === "PATCH" && match) {
       return updateRecord(request, env.DB, user, match[1], match[2]);
     }
+    if (env.ASSETS) return env.ASSETS.fetch(request);
     return json({ error: "not_found" }, 404, headers);
   },
 };
