@@ -34,3 +34,20 @@
 }
 .audit-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
 .audit-entry { margin: .4rem 0; font-size: .9rem; line-height: 1.5; }
+
+
+.admin-panel{max-width:980px;margin:18px 0;background:#fff;border:1px solid #e7e4da;border-radius:12px;padding:20px}
+.admin-panel h2{font-size:19px;margin:0 0 16px}
+.user-create-form{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,.6fr) auto;align-items:end;gap:14px}
+.user-create-form .save{min-height:40px}
+.help-text,.user-meta{display:block;color:#747b70;font-size:12px;line-height:1.6;margin-top:6px}
+.user-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-top:1px solid #eeece5}
+.user-identity{min-width:220px;display:grid;gap:3px;overflow-wrap:anywhere}
+.user-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role-select{min-width:145px;border:1px solid #d8d9d0;border-radius:7px;padding:8px;background:#fff;color:#20251f;font:inherit}
+.active-control{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.active-control input{accent-color:#526b4b;width:16px;height:16px}
+.user-audit-entry{display:grid;gap:3px;padding:12px 0;border-top:1px solid #eeece5;overflow-wrap:anywhere}
+#users-nav.active{background:#dce6ce;color:#253d1c}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8aa77a;outline-offset:2px}
+@media(max-width:760px){.user-create-form{grid-template-columns:1fr}.user-row{align-items:flex-start;flex-direction:column}.user-controls{width:100%}.role-select{flex:1}}
