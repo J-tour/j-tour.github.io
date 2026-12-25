@@ -54,3 +54,8 @@ The supplied WordPress export is handled by the separate [migration plan](CMS-MI
 - [Cloudflare Workers limits](https://developers.cloudflare.com/workers/platform/limits/)
 - [Cloudflare Access for Workers](https://developers.cloudflare.com/workers/configuration/cloudflare-access/)
 - [Cloudflare Zero Trust pricing](https://www.cloudflare.com/plans/zero-trust-services/)
+
+
+## Structured page model
+
+The page model is deliberately fixed-key: `home`, `about`, `events`, and `booking`. `cms_page_blocks` supports only `section_heading`, `text`, and `dynamic` blocks. Dynamic identifiers are allowlisted (`members`, `calendar`, `events_upcoming`, `events_past`, `booking_contact`, `events_recent`, `calendar_compact`). This is a content contract, not an Elementor compatibility layer: arbitrary widget JSON, raw HTML, scripts, style attributes and unknown widget types are excluded. The version 2 public read endpoint selects published pages only and projects a strict public field list.
