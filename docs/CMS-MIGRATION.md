@@ -38,6 +38,8 @@ The raw SQL dump must remain outside Git and must never be exposed through an im
 
 The inspected export contains 95 WordPress post rows: 6 published `jt_member`, 4 published `jt_event`, 1 published `jt_partner`, 5 published `page`, 41 inherited attachments, plus system records and revisions. The current importer handles only the three J-TOUR custom post types and preserves the event time label in `event_time`. Published pages remain excluded until their individual page-to-block mappings are approved; attachment rows are metadata only and no media bytes were included in this SQL archive.
 
+The five published pages consist of four J-TOUR pages (`home`, `about`, `events`, `booking`) plus the default `sample-page`. Their Elementor layouts contain bilingual `jtour-section-head` widgets and dynamic `jtour-block` types (`members`, `calendar`, `events_upcoming`, `events_past`, `booking_contact`, `events_recent`, `calendar_compact`), plus image/gallery widgets. The home page also contains one untyped `jtour-block`, which requires manual inspection. These page records are not imported until each block has a defined CMS schema and rendering contract; raw Elementor JSON is never treated as trusted content.
+
 ## Transform rules
 
 - Preserve stable source IDs as migration references; generate durable CMS IDs/slug keys and store a migration map for reconciliation.
