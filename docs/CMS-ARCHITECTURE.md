@@ -18,7 +18,7 @@ Target 5–30 named staff, artist and partner users. Cloudflare Zero Trust Free 
 - The Worker reads verified identity through `ctx.access.getIdentity()`.
 - Normalized email must map to an active `cms_users` row.
 - No public self-registration. User provisioning and revocation are administrator-only until a secure management workflow is built.
-- Super Admin, Content Admin and Editor may manage content; Reviewer is read-only in this prototype.
+- Super Admin and Content Admin may publish approved records and archive published records. Editor may edit and submit content but cannot approve or publish. Reviewer may approve/reject submitted records but cannot edit or publish. Artist and Partner may edit only their own editable records and submit only those records.
 - Artist may read/update only their own artist record and approved fields.
 - Partner may read/update only their own partner record and approved fields.
 - Owner identity is derived from the authenticated account on the server. Never trust client-supplied owner IDs.
@@ -34,7 +34,7 @@ Target 5–30 named staff, artist and partner users. Cloudflare Zero Trust Free 
 
 ## Editorial workflow
 
-Desired lifecycle remains `draft → submitted → reviewed → published`. The current prototype intentionally does not expose publication status mutation. Review/publish actions must be implemented as separate server-authorized transitions with audit events before the CMS can be considered usable for publication.
+Implemented lifecycle: `draft/rejected → submitted → approved/rejected → published → archived`. Transitions use a dedicated same-origin POST endpoint, validate role + ownership + current state on the server, apply conditional status updates, and append an audit record containing actor, action, collection, record, status change and optional note. Content PATCH cannot set status or edit records while submitted/approved/published/archived. Public API still returns only published records. This remains a prototype pending D1 integration and real Access E2E verification.
 
 ## Data migration
 
