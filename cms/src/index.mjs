@@ -149,6 +149,19 @@ export default {
     }
     const user = await resolveUser(ctx, env.DB);
     if (!user || user.active !== 1) return json({ error: "authentication_required" }, 401, headers);
+    if (request.method === "GET" && url.pathname === "/api/audit") {
+      if (!["super_admin", "content_admin", "reviewer"].includes(user.role)) return json({ error: "forbidden" }, 403);
+      const collection = url.searchParams.get("collection") || "";
+      const recordId = url.searchParams.get("record_id") || "";
+      const config = COLLECTIONS[collection];
+      if (!config || !/^\\d+$/.test(recordId)) return json({ error: "invalid_query" }, 400);
+      const ownerColumn = collection === "events" ? "NULL AS owner_user_id" : "owner_user_id";
+      const record = await env.DB.prepare(`SELECT id, ${ownerColumn}, status FROM ${config.table} WHERE id = ? LIMIT 1`).bind(Number(recordId)).first();
+      if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
+      const result = await env.DB.prepare("SELECT a.id, a.action, a.collection, a.record_id, a.from_status, a.to_status, a.note, a.created_at, u.email AS actor_email FROM cms_audit_log a JOIN cms_users u ON u.id = a.actor_user_id WHERE a.collection = ? AND a.record_id = ? ORDER BY a.id DESC LIMIT 100")
+        .bind(collection, Number(recordId)).all();
+      return json({ items: result.results });
+    }
     if (request.method === "GET" && url.pathname === "/api/me") return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
     if (request.method === "GET" && /^\/api\/(artists|partners|events)$/.test(url.pathname)) {
       return listCollection(env.DB, user, url.pathname.split("/")[2]);
