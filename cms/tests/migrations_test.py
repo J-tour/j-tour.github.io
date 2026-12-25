@@ -62,11 +62,11 @@ class EditorialMigrationTests(unittest.TestCase):
         event = db.execute("SELECT source_wp_id, slug, title, event_date, event_time, location, status, sort_order FROM cms_events").fetchone()
         self.assertEqual(event, (301, "synthetic-event", "Synthetic Event", "2026-12-25", "", "Hsinchu", "published", 6))
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        db.execute("UPDATE cms_pages SET status = 'published' WHERE slug = 'about'")
+        page_id = db.execute("SELECT id FROM cms_pages WHERE slug = 'about'").fetchone()[0]
         db.execute("INSERT INTO cms_page_audit_log(actor_user_id, page_id, action, from_status, to_status) VALUES (1, ?, 'submit', 'draft', 'submitted')", (page_id,))
         with self.assertRaises(sqlite3.IntegrityError):
             db.execute("INSERT INTO cms_page_audit_log(actor_user_id, page_id, action, from_status, to_status) VALUES (1, ?, 'invalid_action', 'draft', 'submitted')", (page_id,))
-        db.execute("UPDATE cms_pages SET status = 'published' WHERE slug = 'about'")
-        page_id = db.execute("SELECT id FROM cms_pages WHERE slug = 'about'").fetchone()[0]
         db.execute("INSERT INTO cms_page_blocks(page_id, position, block_type, heading_zh, heading_en) VALUES (?, 0, 'section_heading', '關於我們', 'About us')", (page_id,))
         db.execute("INSERT INTO cms_page_blocks(page_id, position, block_type, dynamic_type) VALUES (?, 1, 'dynamic', 'members')", (page_id,))
         with self.assertRaises(sqlite3.IntegrityError):
