@@ -219,6 +219,7 @@ def apply_sqlite(database, records, source_name):
     """Apply one local SQLite batch and retain before/after snapshots for rollback."""
     db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
     batch_id = uuid.uuid4().hex
     counts = {"inserted": 0, "updated": 0}
     try:
@@ -260,6 +261,7 @@ def rollback_sqlite(database, batch_id):
     """Rollback a local import batch only if none of its rows changed afterwards."""
     db = sqlite3.connect(database)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
     rolled_back = 0
     try:
         _require_import_schema(db)
