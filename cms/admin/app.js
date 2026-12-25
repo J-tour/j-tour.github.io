@@ -124,6 +124,35 @@ function openEditor(item, card, section) {
   card.replaceChildren(form);
 }
 
+async function loadAudit(item, section, card) {
+  let panel = card.querySelector(".audit-panel");
+  if (panel) {
+    panel.remove();
+    return;
+  }
+  panel = node("div", "audit-panel", "載入操作紀錄中…");
+  card.append(panel);
+  try {
+    const query = new URLSearchParams({ collection: section, record_id: String(item.id) });
+    const response = await fetch(`/api/audit?${query}`, { credentials: "same-origin", headers: { accept: "application/json" } });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `讀取失敗（${response.status}）`);
+    panel.replaceChildren(node("h3", "", "操作紀錄"));
+    if (!data.items.length) {
+      panel.append(node("p", "", "尚無流程紀錄。"));
+      return;
+    }
+    for (const entry of data.items) {
+      const line = node("p", "audit-entry");
+      const actionLabels = { submit: "送交審核", approve: "核准", reject: "退回修正", publish: "發布", archive: "封存" };
+      line.textContent = `${entry.created_at} · ${entry.actor_email} · ${actionLabels[entry.action] || entry.action}（${statusLabels[entry.from_status] || entry.from_status} → ${statusLabels[entry.to_status] || entry.to_status}）${entry.note ? " · " + entry.note : ""}`;
+      panel.append(line);
+    }
+  } catch (error) {
+    panel.textContent = `操作紀錄讀取失敗：${error.message}`;
+  }
+}
+
 function renderRecord(item, section) {
   const config = sections[section];
   const card = node("article", "record");
@@ -140,6 +169,12 @@ function renderRecord(item, section) {
     meta.append(edit);
   }
   actionButtons(item, section, meta);
+  if (["super_admin", "content_admin", "reviewer"].includes(currentUser?.role)) {
+    const audit = node("button", "audit-toggle", "操作紀錄");
+    audit.type = "button";
+    audit.addEventListener("click", () => loadAudit(item, section, card));
+    meta.append(audit);
+  }
   card.append(details, meta);
   records.append(card);
 }
