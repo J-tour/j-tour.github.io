@@ -72,27 +72,29 @@ class EditorialMigrationTests(unittest.TestCase):
 
     def test_failed_upgrade_rolls_back_all_ddl_and_data_changes(self):
         db = database()
+        db.execute("PRAGMA foreign_keys = OFF")
         db.execute("INSERT INTO cms_users(email, role) VALUES ('artist@example.test', 'artist')")
-        db.execute("INSERT INTO cms_artists(slug, name, status, owner_user_id) VALUES ('keep-me', 'Keep Me', 'draft', 1)")
-        db.execute("CREATE TABLE migration_collision (id INTEGER)")
-        db.execute("CREATE INDEX idx_cms_audit_record ON migration_collision(id)")
+        db.execute("INSERT INTO cms_artists(slug, name, status, owner_user_id) VALUES ('keep-me', 'Keep Me', 'draft', 999)")
         db.commit()
+        db.execute("PRAGMA foreign_keys = ON")
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         try:
-            db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
-        except sqlite3.OperationalError:
+            db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+        except sqlite3.IntegrityError:
             db.rollback()
         else:
-            self.fail("the deliberate migration index collision should fail")
+            self.fail("the invalid owner reference should make the migration fail")
 
-        self.assertEqual(db.execute("SELECT slug, status FROM cms_artists").fetchone(), ("keep-me", "draft"))
+        self.assertEqual(db.execute("SELECT slug, status, owner_user_id FROM cms_artists").fetchone(), ("keep-me", "draft", 999))
         columns = {row[1] for row in db.execute("PRAGMA table_info(cms_artists)")}
         self.assertIn("owner_user_id", columns)
         self.assertNotIn("cms_artists_new", {
             row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")
         })
-        self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        original_sql = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='cms_artists'").fetchone()[0]
+        self.assertNotIn("approved", original_sql)
+        self.assertEqual(len(db.execute("PRAGMA foreign_key_check").fetchall()), 1)
 
     def test_fresh_schema_matches_migrated_status_and_audit_contract(self):
         db = database()
