@@ -69,7 +69,7 @@ test("public published-content route is available without an admin session", asy
   const response = await worker.fetch(new Request("https://admin.example.test/api/public/content"), { DB: fakeDB() }, {});
   assert.equal(response.status, 200);
   const data = await response.json();
-  assert.deepEqual(data, { version: 1, artists: [], events: [], partners: [] });
+  assert.deepEqual(data, { version: 2, artists: [], events: [], partners: [], pages: [] });
 });
 
 test("public API returns only published fixed-key pages and typed blocks", async () => {
