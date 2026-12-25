@@ -50,6 +50,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + import_migration + "\nCOMMIT;")
         pages_migration = (MIGRATIONS / "0006_pages_and_typed_blocks.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + pages_migration + "\nCOMMIT;")
+        page_audit_migration = (MIGRATIONS / "0007_page_audit.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + page_audit_migration + "\nCOMMIT;")
 
         artist = db.execute(
             "SELECT source_wp_id, slug, name, name_en, bio, bio_en, focus, label, accent, status, owner_user_id, sort_order FROM cms_artists"
@@ -60,6 +62,9 @@ class EditorialMigrationTests(unittest.TestCase):
         event = db.execute("SELECT source_wp_id, slug, title, event_date, event_time, location, status, sort_order FROM cms_events").fetchone()
         self.assertEqual(event, (301, "synthetic-event", "Synthetic Event", "2026-12-25", "", "Hsinchu", "published", 6))
         self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(), [])
+        db.execute("INSERT INTO cms_page_audit_log(actor_user_id, page_id, action, from_status, to_status) VALUES (1, ?, 'submit', 'draft', 'submitted')", (page_id,))
+        with self.assertRaises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO cms_page_audit_log(actor_user_id, page_id, action, from_status, to_status) VALUES (1, ?, 'invalid_action', 'draft', 'submitted')", (page_id,))
         db.execute("INSERT INTO cms_pages(slug, title, title_en, status) VALUES ('about', 'About', 'About', 'published')")
         page_id = db.execute("SELECT id FROM cms_pages WHERE slug = 'about'").fetchone()[0]
         db.execute("INSERT INTO cms_page_blocks(page_id, position, block_type, heading_zh, heading_en) VALUES (?, 0, 'section_heading', '關於我們', 'About us')", (page_id,))
@@ -126,6 +131,8 @@ class EditorialMigrationTests(unittest.TestCase):
         db.executescript("BEGIN IMMEDIATE;\n" + import_migration + "\nCOMMIT;")
         pages_migration = (MIGRATIONS / "0006_pages_and_typed_blocks.sql").read_text(encoding="utf-8")
         db.executescript("BEGIN IMMEDIATE;\n" + pages_migration + "\nCOMMIT;")
+        page_audit_migration = (MIGRATIONS / "0007_page_audit.sql").read_text(encoding="utf-8")
+        db.executescript("BEGIN IMMEDIATE;\n" + page_audit_migration + "\nCOMMIT;")
         user_audit_columns = {row[1] for row in db.execute("PRAGMA table_info(cms_user_audit_log)")}
         self.assertTrue({"actor_user_id", "subject_user_id", "action", "from_role", "to_role", "from_active", "to_active"}.issubset(user_audit_columns))
 
