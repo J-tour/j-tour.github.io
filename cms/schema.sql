@@ -156,3 +156,9 @@ CREATE TABLE IF NOT EXISTS cms_page_audit_log (
 );
 CREATE INDEX IF NOT EXISTS idx_cms_page_audit_page ON cms_page_audit_log(page_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_cms_page_audit_actor ON cms_page_audit_log(actor_user_id, created_at);
+
+INSERT OR IGNORE INTO cms_pages (slug, title, title_en, status) VALUES
+  ('home', '首頁', 'Home', 'draft'),
+  ('about', '關於我們', 'About', 'draft'),
+  ('events', '活動行事曆', 'Events', 'draft'),
+  ('booking', '邀演合作', 'Booking', 'draft');
