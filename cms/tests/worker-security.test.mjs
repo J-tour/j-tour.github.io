@@ -45,3 +45,22 @@ test("unknown routes fail closed after authentication", async () => {
   const response = await worker.fetch(new Request("https://admin.example.test/api/admin/users"), { DB: fakeDB() }, ctx);
   assert.equal(response.status, 404);
 });
+
+test("admin shell is served only after Access authentication", async () => {
+  const assets = { async fetch() { return new Response("admin-shell", { status: 200 }); } };
+  const denied = await worker.fetch(new Request("https://admin.example.test/"), { DB: fakeDB(), ASSETS: assets }, {});
+  assert.equal(denied.status, 401);
+  const allowed = await worker.fetch(new Request("https://admin.example.test/"), { DB: fakeDB(), ASSETS: assets }, ctx);
+  assert.equal(allowed.status, 200);
+  assert.equal(await allowed.text(), "admin-shell");
+});
+
+test("external artist cannot mass-assign owner or publication status", async () => {
+  const request = new Request("https://admin.example.test/api/artists/10", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ bio: "Updated", owner_user_id: 99 }),
+  });
+  const response = await worker.fetch(request, { DB: fakeDB() }, ctx);
+  assert.equal(response.status, 400);
+});
