@@ -47,7 +47,6 @@ CREATE TABLE IF NOT EXISTS cms_events (
   title TEXT NOT NULL,
   title_en TEXT NOT NULL DEFAULT '',
   event_date TEXT NOT NULL DEFAULT '',
-  event_time TEXT NOT NULL DEFAULT '',
   location TEXT NOT NULL DEFAULT '',
   location_en TEXT NOT NULL DEFAULT '',
   map_url TEXT NOT NULL DEFAULT '',
@@ -55,7 +54,8 @@ CREATE TABLE IF NOT EXISTS cms_events (
   description_en TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','approved','rejected','published','archived')),
   sort_order INTEGER NOT NULL DEFAULT 0,
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  event_time TEXT NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS idx_cms_artists_owner ON cms_artists(owner_user_id);
