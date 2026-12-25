@@ -9,8 +9,8 @@ from urllib.parse import unquote, urlsplit
 
 TICK = chr(96)
 TABLE_COLUMNS = {
-    "wp_posts": {"ID", "post_title", "post_content", "post_excerpt", "post_status", "post_name", "post_date", "menu_order", "post_type"},
-    "wp_postmeta": {"post_id", "meta_key", "meta_value"},
+    "wp_posts": {"ID", "post_author", "post_date", "post_date_gmt", "post_content", "post_title", "post_excerpt", "post_status", "comment_status", "ping_status", "post_password", "post_name", "to_ping", "pinged", "post_modified", "post_modified_gmt", "post_content_filtered", "post_parent", "guid", "menu_order", "post_type", "post_mime_type", "comment_count"},
+    "wp_postmeta": {"meta_id", "post_id", "meta_key", "meta_value"},
 }
 COLLECTIONS = {"jt_member": "artists", "jt_event": "events", "jt_partner": "partners"}
 META_KEYS = {
