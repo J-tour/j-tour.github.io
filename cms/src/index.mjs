@@ -138,6 +138,78 @@ async function transitionRecord(request, db, user, collection, id) {
   return json({ ok: true, status: nextStatus });
 }
 
+
+const MANAGEABLE_ROLES = new Set(["content_admin", "editor", "reviewer", "artist", "partner"]);
+
+async function readJson(request, maxBytes = 4096) {
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).byteLength > maxBytes) return { error: "payload_too_large" };
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { error: "invalid_json" };
+    return { value };
+  } catch {
+    return { error: "invalid_json" };
+  }
+}
+
+async function manageUsers(request, db, actor, userId = null) {
+  if (actor.role !== "super_admin") return json({ error: "forbidden" }, 403);
+
+  if (request.method === "GET" && userId === null) {
+    const result = await db.prepare("SELECT id, email, role, active, created_at FROM cms_users ORDER BY id LIMIT 500").all();
+    return json({ items: result.results });
+  }
+
+  const parsed = await readJson(request);
+  if (parsed.error) return json({ error: parsed.error }, parsed.error === "payload_too_large" ? 413 : 400);
+  const body = parsed.value;
+
+  if (request.method === "POST" && userId === null) {
+    if (Object.keys(body).some((key) => !["email", "role"].includes(key))) return json({ error: "invalid_fields" }, 400);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "invalid_email" }, 400);
+    if (!MANAGEABLE_ROLES.has(body.role)) return json({ error: "invalid_role" }, 400);
+    try {
+      const results = await db.batch([
+        db.prepare("INSERT INTO cms_users (email, role, active) VALUES (?, ?, 1)").bind(email, body.role),
+        db.prepare("INSERT INTO cms_user_audit_log (actor_user_id, subject_user_id, action, to_role, to_active) SELECT ?, id, 'provision', role, active FROM cms_users WHERE email = ?").bind(actor.id, email),
+      ]);
+      if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) return json({ error: "provision_failed" }, 409);
+      const created = await db.prepare("SELECT id, email, role, active, created_at FROM cms_users WHERE email = ?").bind(email).first();
+      return json({ user: created }, 201);
+    } catch {
+      return json({ error: "email_already_provisioned_or_write_failed" }, 409);
+    }
+  }
+
+  if (request.method === "PATCH" && userId !== null && /^\d+$/.test(userId)) {
+    if (Object.keys(body).some((key) => !["role", "active"].includes(key)) || Object.keys(body).length === 0) return json({ error: "invalid_fields" }, 400);
+    const targetId = Number(userId);
+    const target = await db.prepare("SELECT id, email, role, active FROM cms_users WHERE id = ?").bind(targetId).first();
+    if (!target) return json({ error: "not_found" }, 404);
+    const nextRole = body.role === undefined ? target.role : body.role;
+    const nextActive = body.active === undefined ? target.active : (body.active === true ? 1 : body.active === false ? 0 : -1);
+    if (!MANAGEABLE_ROLES.has(nextRole) && nextRole !== "super_admin") return json({ error: "invalid_role" }, 400);
+    if (nextActive === -1) return json({ error: "invalid_active_state" }, 400);
+    if (target.id === actor.id && (nextRole !== target.role || nextActive !== target.active)) return json({ error: "cannot_modify_own_account" }, 409);
+    if (target.role === "super_admin" && target.active === 1 && (nextRole !== "super_admin" || nextActive !== 1)) {
+      const count = await db.prepare("SELECT COUNT(*) AS count FROM cms_users WHERE role = 'super_admin' AND active = 1").first();
+      if ((count?.count || 0) <= 1) return json({ error: "last_active_super_admin" }, 409);
+    }
+    if (nextRole === target.role && nextActive === target.active) return json({ user: target, unchanged: true });
+    const results = await db.batch([
+      db.prepare("UPDATE cms_users SET role = ?, active = ? WHERE id = ?").bind(nextRole, nextActive, targetId),
+      db.prepare("INSERT INTO cms_user_audit_log (actor_user_id, subject_user_id, action, from_role, to_role, from_active, to_active) SELECT ?, ?, 'update', ?, ?, ?, ? WHERE changes() = 1")
+        .bind(actor.id, targetId, target.role, nextRole, target.active, nextActive),
+    ]);
+    if (results?.[0]?.meta?.changes !== 1 || results?.[1]?.meta?.changes !== 1) return json({ error: "update_failed" }, 409);
+    const updated = await db.prepare("SELECT id, email, role, active, created_at FROM cms_users WHERE id = ?").bind(targetId).first();
+    return json({ user: updated });
+  }
+  return json({ error: "not_found" }, 404);
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -164,6 +236,16 @@ export default {
       return json({ items: result.results });
     }
     if (request.method === "GET" && url.pathname === "/api/me") return json({ id: user.id, email: user.email, role: user.role }, 200, headers);
+    if (url.pathname === "/api/admin/users" && ["GET", "POST"].includes(request.method)) {
+      if (request.method !== "GET" && !hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
+      return manageUsers(request, env.DB, user);
+    }
+    const userMatch = url.pathname.match(/^\/api\/admin\/users\/(\d+)$/);
+    if (userMatch && request.method === "PATCH") {
+      if (!hasSameOrigin(request)) return json({ error: "cross_origin_forbidden" }, 403);
+      return manageUsers(request, env.DB, user, userMatch[1]);
+    }
+
     if (request.method === "GET" && /^\/api\/(artists|partners|events)$/.test(url.pathname)) {
       return listCollection(env.DB, user, url.pathname.split("/")[2]);
     }
