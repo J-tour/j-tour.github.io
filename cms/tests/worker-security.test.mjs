@@ -183,3 +183,15 @@ test("public CORS policy never advertises cross-origin mutation methods", async 
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-methods"), "GET, OPTIONS");
 });
+
+
+test("admin API never exposes authenticated data through cross-origin CORS", async () => {
+  const response = await worker.fetch(new Request("https://admin.example.test/api/me", {
+    headers: { origin: "https://www.j-tour.org" },
+  }), {
+    DB: fakeDB(),
+    ALLOWED_ORIGINS: "https://www.j-tour.org",
+  }, ctx);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), null);
+});
