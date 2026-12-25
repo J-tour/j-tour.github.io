@@ -12,9 +12,9 @@ const events=[
 {date:"09.06",year:"2025",title:"彩虹地景音樂會",en:"",time:"18:00–20:00",place:"新竹東門城地下道階梯",map:"https://maps.app.goo.gl/zVjwByPwd1fX9mLi8"},
 {date:"09.18",year:"2026",title:"新竹彩虹文化祭前導活動",en:"Straight Outta Hsinchu LGBTQ+ Festival Prelude Event",time:"18:00–20:00",place:"新竹市東門圓環內廣場（迎曦門）",map:"https://maps.app.goo.gl/zVjwByPwd1fX9mLi8"}
 ];
-const memberRoot=document.querySelector("#members");
+const memberRoot=document.querySelector(".member-grid");
 memberRoot.innerHTML=members.map(m=>`<article class="member"><div class="portrait" aria-label="${m.name} 肖像圖片待補">${m.initial}</div><span class="label">${m.label}</span><h3>${m.name}</h3><p>${m.bio}</p><p class="en">${m.en}</p><div class="missing-note">原始肖像附件待補</div></article>`).join("");
-document.querySelector("#events").innerHTML=events.map(e=>`<article class="event"><div class="event-date">${e.date}<small>${e.year}</small></div><div><h3>${e.title}</h3>${e.en?`<p>${e.en}</p>`:""}<p>${e.time}　·　${e.place}</p><a href="${e.map}" target="_blank" rel="noopener noreferrer">查看地圖 ↗</a></div></article>`).join("");
+document.querySelector(".events-grid").innerHTML=events.map(e=>`<article class="event"><div class="event-date">${e.date}<small>${e.year}</small></div><div><h3>${e.title}</h3>${e.en?`<p>${e.en}</p>`:""}<p>${e.time}　·　${e.place}</p><a href="${e.map}" target="_blank" rel="noopener noreferrer">查看地圖 ↗</a></div></article>`).join("");
 const menu=document.querySelector("#menu");
 menu.addEventListener("click",()=>{const nav=document.querySelector("#navlinks");const open=nav.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});
 document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>{document.querySelector("#navlinks").classList.remove("open");menu.setAttribute("aria-expanded","false");}));
