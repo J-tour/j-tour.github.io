@@ -1,3 +1,9 @@
+const roleLabels = {
+  super_admin: "最高管理員", content_admin: "內容管理員", editor: "編輯者",
+  reviewer: "審核者", artist: "藝人", partner: "合作夥伴",
+};
+const manageableRoles = ["content_admin", "editor", "reviewer", "artist", "partner"];
+
 const sections = {
   artists: { title: "藝人資料", endpoint: "/api/artists", name: "name", subtitle: "bio" },
   events: { title: "演出活動", endpoint: "/api/events", name: "title", subtitle: "event_date" },
@@ -220,11 +226,6 @@ try {
 }
 
 
-const roleLabels = {
-  super_admin: "最高管理員", content_admin: "內容管理員", editor: "編輯者",
-  reviewer: "審核者", artist: "藝人", partner: "合作夥伴",
-};
-const manageableRoles = ["content_admin", "editor", "reviewer", "artist", "partner"];
 
 async function apiJson(url, options = {}) {
   const response = await fetch(url, {
