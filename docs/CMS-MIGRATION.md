@@ -94,3 +94,8 @@ The default is report-only. A local SQLite apply requires both `--apply` and `--
 - Every imported record is traceable to an approved source record.
 - All skipped/invalid/missing-media records are explained in the report.
 - Public output contains only published, approved fields.
+
+
+## Page mapping boundary
+
+Migration `0006_pages_and_typed_blocks.sql` creates fixed-key page records and typed blocks. The currently identified J-TOUR source widgets map conceptually to section headings, plain text, and the closed dynamic block allowlist. The home page's untyped custom widget is intentionally excluded. This migration does not import Elementor JSON, arbitrary HTML, images or gallery data; page records remain absent until content conversion and media rights checks are completed.
