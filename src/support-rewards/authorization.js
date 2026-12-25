@@ -9,13 +9,13 @@ const ROLE_PERMISSIONS = Object.freeze({
   content_editor:["content.campaigns.read","content.campaigns.create","content.campaigns.update","content.rewards.read","content.rewards.create","content.rewards.update","content.translations.read","content.translations.update"],
   super_admin:["artist.profile.read:any","artist.profile.update:any","artist.credentials.read:any","artist.credentials.update:any","artist.credentials.document.read:any","ops.credentials.list","ops.credentials.read","ops.credentials.update","ops.credentials.document.read","ops.notifications.read","ops.rewards.fulfillment.read","ops.rewards.fulfillment.update","finance.orders.read","finance.payments.read","finance.ledger.read","finance.refunds.read","finance.refunds.approve","finance.refunds.execute","finance.reconciliation.read","content.campaigns.read","content.campaigns.create","content.campaigns.update","content.rewards.read","content.rewards.create","content.rewards.update","content.translations.read","content.translations.update","admin.users.read","admin.roles.grant","admin.audit.read"]
 });
+for (const permissions of Object.values(ROLE_PERMISSIONS)) Object.freeze(permissions);
 const SELF_SCOPED = new Set(["artist.profile.read:self","artist.profile.update:self","artist.credentials.read:self","artist.credentials.create:self","artist.credentials.update:self","artist.credentials.document.upload:self","artist.credentials.document.read:self"]);
 export function hasPermission(actor, permission, resource = {}) {
   if (!actor || !permission || !Array.isArray(actor.roles)) return false;
   if (permission === "support.orders.read:own") {
-    // orderAccessIds must be populated server-side after authenticating the actor.
-    if (typeof actor.userId !== "string" || !actor.userId) return false;
-    return resource.ownerUserId === actor.userId || Boolean(resource.orderId && Array.isArray(actor.orderAccessIds) && actor.orderAccessIds.includes(resource.orderId));
+    // "own" means the authenticated identity must match the order owner.
+    return typeof actor.userId === "string" && actor.userId.length > 0 && resource.ownerUserId === actor.userId;
   }
   const roles = new Set(actor.roles);
   if (roles.has("super_admin")) return ROLE_PERMISSIONS.super_admin.includes(permission);
