@@ -33,6 +33,16 @@ python3 -m unittest cms.tests.migrations_test
 
 For local Worker testing, install Wrangler in this package and run `npm run dev`. The zero UUID in `wrangler.jsonc` is a placeholder for local development only; it must never be used for deployment.
 
+## WordPress content import (local only)
+
+The allowlisted importer is `importer/wp_import.py`. It reads only `wp_posts` and `wp_postmeta` from the supplied MySQL dump; it does not execute SQL or inspect WordPress users, options, comments, Elementor payloads, or other tables. Dry-run is the default:
+
+```sh
+python3 cms/importer/wp_import.py /path/to/export.sql.gz --report /tmp/jtour-import-plan.json
+```
+
+To test an import against a local SQLite database only, initialize it from `cms/schema.sql` and pass both `--apply --sqlite /path/to/local.sqlite`. Source-published records are imported as `draft` so they cannot become public without editorial review. This importer does not connect to Cloudflare or hosted D1. See `docs/CMS-MIGRATION.md` for the verified source inventory and exclusions.
+
 ## Manual setup intentionally deferred
 
 A separate, explicit setup/review is required before creating a D1 database, R2 bucket, Access app, Worker deployment, secrets, hostname, or DNS route. User records must be explicitly provisioned by an administrator; public self-registration is not implemented.
@@ -43,6 +53,6 @@ A separate, explicit setup/review is required before creating a D1 database, R2 
 - The admin UI exposes role-appropriate workflow actions and displays editorial state. Events are staff-managed; external artist/partner accounts cannot access event records.
 - The API and UI support narrow PATCH updates for artist, partner and staff-managed event records. Submitted, approved, published and archived records are locked from content PATCH.
 - The SQLite migration test suite upgrades a synthetic pre-workflow database, verifies row/foreign-key/index/status preservation, checks fresh-schema parity, and simulates a failed migration to verify rollback. It never reads the supplied WordPress dump.
-- No production importer is included. WordPress SQL import remains dry-run-first and allowlist-only.
+- The local-only WordPress importer is dry-run-first and allowlist-only; pages and media are intentionally deferred.
 - Cloudflare Access configuration and the public API bypass policy must be reviewed before any preview is exposed.
 - CSRF/origin hardening and workflow audit logging are implemented. Remaining production blockers include user lifecycle management, media uploads, pagination, relationship checks, rate limiting, D1 integration tests and real Cloudflare Access E2E.
