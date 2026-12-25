@@ -1,0 +1,117 @@
+{
+  "version": 2,
+  "artists": [
+    {
+      "slug": "dipsy",
+      "name": "Dipsy",
+      "name_en": "",
+      "bio": "絕世美聲，擅長透過溫暖的聲線感動人心，傳遞正念，療癒群眾。",
+      "bio_en": "A breathtaking voice. His warm tone moves hearts, spreads positivity and heals the crowd.",
+      "focus": "",
+      "label": "DIPSY",
+      "accent": ""
+    },
+    {
+      "slug": "jia-qi",
+      "name": "家齊",
+      "name_en": "",
+      "bio": "頂尖的撥弦樂器演奏家，彈指之間通透的音色行雲流水。",
+      "bio_en": "A top-notch string player. Clear, flowing tones glide from his fingertips.",
+      "focus": "",
+      "label": "家齊",
+      "accent": ""
+    },
+    {
+      "slug": "sean",
+      "name": "Sean",
+      "name_en": "",
+      "bio": "彈唱俏皮地遊走在嘻哈與抒情樂間，總能在模進中帶來弦外之音。",
+      "bio_en": "Playful vocals and guitar wandering between hip-hop and ballads, always finding the notes between the lines.",
+      "focus": "",
+      "label": "SEAN",
+      "accent": ""
+    },
+    {
+      "slug": "hao-hao",
+      "name": "昊昊",
+      "name_en": "",
+      "bio": "浪漫知性的全方位音樂人，縝密地計算下個音符的降落點。",
+      "bio_en": "A romantic, thoughtful all-round musician who carefully works out where the next note will land.",
+      "focus": "",
+      "label": "昊昊",
+      "accent": ""
+    },
+    {
+      "slug": "kian",
+      "name": "Kian",
+      "name_en": "",
+      "bio": "真摯的吟遊詩人，訴說著都會、城市、田野間市井小民大大小小的故事。",
+      "bio_en": "A sincere troubadour, telling the big and small stories of everyday people in the city and the countryside.",
+      "focus": "",
+      "label": "KIAN",
+      "accent": ""
+    },
+    {
+      "slug": "xin-yan",
+      "name": "忻妍",
+      "name_en": "",
+      "bio": "清新脫俗的鄰家女生，撥弦、鍵盤、唱作俱佳，與原聲樂器最合拍。",
+      "bio_en": "The fresh girl next door. Strings, keys, singing and songwriting, and most at home with acoustic instruments.",
+      "focus": "",
+      "label": "忻妍",
+      "accent": ""
+    }
+  ],
+  "events": [
+    {
+      "slug": "voice-of-love-practice-i",
+      "title": "【愛的發聲練習 Ⅰ】",
+      "title_en": "Voice of Love Practice I",
+      "event_date": "2025-03-08",
+      "event_time": "15:00–17:00",
+      "location": "新竹市東門圓環地下入口處",
+      "location_en": "",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E7%AB%B9%E5%B8%82%E6%9D%B1%E9%96%80%E5%9C%93%E7%92%B0",
+      "description": "",
+      "description_en": ""
+    },
+    {
+      "slug": "voice-of-love-practice-ii",
+      "title": "【愛的發聲練習 Ⅱ】",
+      "title_en": "Voice of Love Practice II",
+      "event_date": "2025-06-07",
+      "event_time": "14:00–16:00",
+      "location": "桃園市中壢區大時鐘廣場",
+      "location_en": "",
+      "map_url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%A3%A2%E5%A4%A7%E6%99%82%E9%90%98%E5%BB%A3%E5%A0%B4",
+      "description": "",
+      "description_en": ""
+    },
+    {
+      "slug": "rainbow-landscape-concert",
+      "title": "彩虹地景音樂會",
+      "title_en": "",
+      "event_date": "2025-09-06",
+      "event_time": "18:00–20:00",
+      "location": "新竹東門城地下道階梯",
+      "location_en": "",
+      "map_url": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8",
+      "description": "",
+      "description_en": ""
+    },
+    {
+      "slug": "hsinchu-rainbow-festival-prelude",
+      "title": "新竹彩虹文化祭前導活動",
+      "title_en": "Straight Outta Hsinchu LGBTQ+ Festival Prelude Event",
+      "event_date": "2026-09-18",
+      "event_time": "18:00–20:00",
+      "location": "新竹市東門圓環內廣場（迎曦門）",
+      "location_en": "",
+      "map_url": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8",
+      "description": "",
+      "description_en": ""
+    }
+  ],
+  "partners": [],
+  "pages": []
+}
