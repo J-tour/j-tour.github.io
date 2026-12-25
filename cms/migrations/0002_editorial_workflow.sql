@@ -1,5 +1,3 @@
-PRAGMA foreign_keys = OFF;
-
 -- Rebuild the three content tables so the CHECK constraint accepts review states.
 -- This is a forward migration for databases that already ran 0001_init.sql.
 CREATE TABLE cms_artists_new (
@@ -80,4 +78,3 @@ CREATE TABLE IF NOT EXISTS cms_audit_log (
 CREATE INDEX IF NOT EXISTS idx_cms_audit_record ON cms_audit_log(collection, record_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_cms_audit_actor ON cms_audit_log(actor_user_id, created_at);
 
-PRAGMA foreign_keys = ON;
