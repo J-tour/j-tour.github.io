@@ -84,9 +84,10 @@ async function updateRecord(request, db, user, collection, id) {
   if (!record || !canReadRecord(user, collection, record)) return json({ error: "not_found" }, 404);
   if (!canUpdateRecord(user, collection, record)) return json({ error: "forbidden" }, 403);
 
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 16384) return json({ error: "payload_too_large" }, 413);
-  const body = await request.json().catch(() => null);
+  const rawBody = await request.text();
+  if (new TextEncoder().encode(rawBody).byteLength > 16384) return json({ error: "payload_too_large" }, 413);
+  let body;
+  try { body = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid_json" }, 400);
   const allowed = new Set(allowedUpdateFields(user, collection));
   const entries = Object.entries(body).filter(([key]) => allowed.has(key));
@@ -96,6 +97,14 @@ async function updateRecord(request, db, user, collection, id) {
   for (const [key, value] of entries) {
     if (typeof value !== "string" || value.length > 5000) {
       return json({ error: "invalid_field_value", field: key }, 400);
+    }
+    if (key === "website" && value !== "") {
+      try {
+        const parsed = new URL(value);
+        if (parsed.protocol !== "https:" || parsed.username || parsed.password) throw new Error("unsafe_url");
+      } catch {
+        return json({ error: "invalid_url", field: key }, 400);
+      }
     }
   }
   const assignments = entries.map(([key]) => `${key} = ?`).join(", ");
