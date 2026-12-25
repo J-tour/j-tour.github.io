@@ -14,3 +14,23 @@
 .workflow-action:disabled { cursor: wait; opacity: .55; }
 .status { display: inline-flex; align-items: center; border-radius: 999px; background: #f0efe9; padding: .35rem .65rem; font-size: .85rem; }
 .record-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+
+.audit-toggle {
+  border: 1px solid #b8b8a8;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  padding: .55rem .85rem;
+  font: inherit;
+  cursor: pointer;
+}
+.audit-panel {
+  grid-column: 1 / -1;
+  margin-top: .75rem;
+  padding: 1rem;
+  border-left: 3px solid #9aaa8d;
+  background: #f7f7f2;
+  overflow-wrap: anywhere;
+}
+.audit-panel h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.audit-entry { margin: .4rem 0; font-size: .9rem; line-height: 1.5; }
