@@ -80,7 +80,7 @@ class EditorialMigrationTests(unittest.TestCase):
 
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
         try:
-            db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         except sqlite3.OperationalError:
             db.rollback()
         else:
@@ -97,7 +97,7 @@ class EditorialMigrationTests(unittest.TestCase):
     def test_fresh_schema_matches_migrated_status_and_audit_contract(self):
         db = database()
         migration = (MIGRATIONS / "0002_editorial_workflow.sql").read_text(encoding="utf-8")
-        db.executescript("BEGIN IMMEDIATE;\\n" + migration + "\\nCOMMIT;")
+        db.executescript("BEGIN IMMEDIATE;\n" + migration + "\nCOMMIT;")
         schema = (ROOT / "cms" / "schema.sql").read_text(encoding="utf-8")
         fresh = sqlite3.connect(":memory:")
         fresh.execute("PRAGMA foreign_keys = ON")
