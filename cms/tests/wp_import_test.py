@@ -132,6 +132,32 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(row, ("Manual edit",))
         self.assertEqual(state, ("applied",))
 
+    def test_batch_rollback_detects_later_owner_assignment(self):
+        records = {
+            "artists": [{"source_wp_id": 103, "slug": "artist-three", "name": "Artist", "name_en": "", "bio": "Bio", "bio_en": "", "focus": "", "label": "", "accent": "", "status": "draft", "sort_order": 0}],
+            "events": [],
+            "partners": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "cms.sqlite"
+            db = sqlite3.connect(database)
+            db.executescript((ROOT / "cms" / "schema.sql").read_text(encoding="utf-8"))
+            db.execute("INSERT INTO cms_users(email, role) VALUES ('artist@example.test', 'artist')")
+            db.commit()
+            db.close()
+            batch = wp_import.apply_sqlite(database, records, "fixture.sql.gz")
+            db = sqlite3.connect(database)
+            db.execute("UPDATE cms_artists SET owner_user_id = 1 WHERE source_wp_id = 103")
+            db.commit()
+            db.close()
+            with self.assertRaises(wp_import.SafeImportError) as error:
+                wp_import.rollback_sqlite(database, batch["batch_id"])
+            self.assertEqual(str(error.exception), "rollback_conflict")
+            db = sqlite3.connect(database)
+            owner = db.execute("SELECT owner_user_id FROM cms_artists WHERE source_wp_id = 103").fetchone()
+            db.close()
+        self.assertEqual(owner, (1,))
+
     def test_html_content_is_text_only(self):
         self.assertEqual(wp_import.clean_text("<p>Hello</p><script>bad()</script><p>World</p>"), "Hello\nWorld")
 
