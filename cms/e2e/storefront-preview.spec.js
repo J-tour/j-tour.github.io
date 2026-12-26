@@ -79,7 +79,7 @@ test("CMS storefront preview renders API artists, events, partners and typed pag
   await expect(page.locator(".member")).toContainText("藝人資料來自 CMS");
   await expect(page.locator(".event")).toContainText("Preview Event");
   await expect(page.locator(".partner")).toContainText("Preview Partner");
-  await expect(page.locator(".partner")).toContainText("合作夥伴資料來自 CMS");
+  await expect(page.locator(".partner-caption")).toContainText("合作夥伴資料來自 CMS");
   await expect(page.locator(".partner a")).toHaveAttribute("href", "https://partner.example.test/");
   await expect(page.locator(".about-copy")).toContainText("頁面區塊來自 CMS");
   await expect(page.locator(".booking .cms-booking-content")).toContainText("邀演內容來自 CMS");
