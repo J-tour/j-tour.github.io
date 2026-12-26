@@ -439,7 +439,8 @@ async function apiJson(url, options = {}) {
 
 function roleSelect(selected, disabled = false) {
   const select = node("select", "role-select");
-  for (const role of ["super_admin", ...manageableRoles]) {
+  const availableRoles = selected === "super_admin" ? ["super_admin", ...manageableRoles] : manageableRoles;
+  for (const role of availableRoles) {
     const option = node("option", "", roleLabels[role]);
     option.value = role;
     option.selected = role === selected;
