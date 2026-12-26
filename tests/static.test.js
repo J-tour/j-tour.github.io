@@ -32,6 +32,8 @@ test("last-known-good public snapshot preserves six artists and four events", as
   assert.doesNotMatch(js, /const members\s*=/);
   const html = await read("index.html");
   assert.match(html, /風城部屋/);
+  assert.match(html, /booking-fallback/);
+  await access(new URL("../public/page-renderer.js", import.meta.url));
   assert.match(html, /gisneylandhsc/);
   await access(new URL("../public/content.js", import.meta.url));
 });
