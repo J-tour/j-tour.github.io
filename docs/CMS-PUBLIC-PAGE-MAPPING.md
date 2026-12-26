@@ -28,7 +28,8 @@
 
 - 首頁未具型別的 `jtour-block`：等待原始元件定義及人工確認。
 - 圖片、輪播、圖庫：未完成二進位檔盤點、授權、替代文字及排序核驗。
-- Elementor 原始 HTML/JSON：不進入公開前端。
+- Elementor 原始 HTML/JSON：不進入公開前端；匯入檢查器只輸出純文字與區塊結構報告。
+- Text Editor 內的 H1/H2 轉為 H2、H3–H6 轉為 H3；原始標題層級由 `heading_level` 欄位保存，後台可編輯，Renderer 依層級輸出語意標題。
 - `sample-page`：不在固定 slug 白名單。
 - `calendar` / `calendar_compact`：日曆 UI 尚未實作。
 - booking contact 真實聯絡資訊：必須由管理團隊確認後才可發布。
