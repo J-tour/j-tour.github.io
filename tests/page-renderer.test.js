@@ -96,5 +96,5 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
   const eventRoot = fake.querySelector(".events-grid");
   assert.match(eventRoot.textContent, /即將演出/);
   assert.equal(eventRoot.textContent.includes(attack), true);
-  assert.equal(eventRoot.children[0].children[1].children.some((child) => child.tag === "a"), false);
+  assert.equal(eventRoot.children[0].children[1].children[1].children.some((child) => child.tag === "a"), false);
 });
