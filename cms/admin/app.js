@@ -267,7 +267,7 @@ function renderPageEditor(page, card) {
       panel.append(top);
       const type = pageSelect([["section_heading", "段落標題"], ["text", "文字內容"], ["dynamic", "動態內容"]], block.block_type);
       type.addEventListener("change", () => {
-        blocks[index] = { block_type: type.value, heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: type.value === "dynamic" ? "members" : "" };
+        blocks[index] = { block_type: type.value, heading_zh: "", heading_en: "", heading_level: 2, alignment: "left", text_zh: "", text_en: "", dynamic_type: type.value === "dynamic" ? "members" : "" };
         renderBlocks();
       });
       const typeLabel = node("label", "field");
@@ -276,13 +276,17 @@ function renderPageEditor(page, card) {
       if (block.block_type === "section_heading") {
         const zh = pageInput("中文標題", block.heading_zh);
         const en = pageInput("英文標題", block.heading_en);
+        const level = pageSelect([["2", "H2（主要段落）"], ["3", "H3（次要段落）"]], String(block.heading_level || 2));
+        level.addEventListener("change", () => { block.heading_level = Number(level.value); });
         const align = pageSelect([["left", "靠左"], ["center", "置中"], ["right", "靠右"]], block.alignment || "left");
         zh.control.addEventListener("input", () => { block.heading_zh = zh.control.value; });
         en.control.addEventListener("input", () => { block.heading_en = en.control.value; });
         align.addEventListener("change", () => { block.alignment = align.value; });
         const alignLabel = node("label", "field");
         alignLabel.append(node("span", "", "對齊方式"), align);
-        panel.append(zh.label, en.label, alignLabel);
+        const levelLabel = node("label", "field");
+        levelLabel.append(node("span", "", "標題層級"), level);
+        panel.append(zh.label, en.label, levelLabel, alignLabel);
       } else if (block.block_type === "text") {
         const zh = pageInput("中文文字（純文字）", block.text_zh, true);
         const en = pageInput("英文文字（純文字）", block.text_en, true);
@@ -305,7 +309,7 @@ function renderPageEditor(page, card) {
     const button = node("button", "cancel", pair[1]);
     button.type = "button";
     button.addEventListener("click", () => {
-      blocks.push({ block_type: pair[0], heading_zh: "", heading_en: "", alignment: "left", text_zh: "", text_en: "", dynamic_type: pair[0] === "dynamic" ? "members" : "" });
+      blocks.push({ block_type: pair[0], heading_zh: "", heading_en: "", heading_level: 2, alignment: "left", text_zh: "", text_en: "", dynamic_type: pair[0] === "dynamic" ? "members" : "" });
       renderBlocks();
     });
     addButtons.append(button);
