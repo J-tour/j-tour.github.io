@@ -63,7 +63,7 @@ async function publicContent(db) {
     db.prepare("SELECT id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en FROM cms_events WHERE status = 'published' ORDER BY event_date, id").all(),
     db.prepare("SELECT id, slug, name, name_en, description, description_en, website FROM cms_partners WHERE status = 'published' ORDER BY sort_order, id").all(),
     db.prepare("SELECT id, slug, title, title_en FROM cms_pages WHERE status = 'published' ORDER BY slug").all(),
-    db.prepare("SELECT b.page_id, b.position, b.block_type, b.heading_zh, b.heading_en, b.alignment, b.text_zh, b.text_en, b.dynamic_type FROM cms_page_blocks b JOIN cms_pages p ON p.id = b.page_id WHERE p.status = 'published' ORDER BY b.page_id, b.position").all(),
+    db.prepare("SELECT b.page_id, b.position, b.block_type, b.heading_zh, b.heading_en, b.heading_level, b.alignment, b.text_zh, b.text_en, b.dynamic_type FROM cms_page_blocks b JOIN cms_pages p ON p.id = b.page_id WHERE p.status = 'published' ORDER BY b.page_id, b.position").all(),
   ]);
   const blocksByPage = new Map();
   for (const block of blocks.results) {
@@ -173,7 +173,7 @@ function normalizePageBlocks(blocks) {
   const normalized = [];
   for (const block of blocks) {
     if (!block || typeof block !== "object" || Array.isArray(block)) return null;
-    const allowed = new Set(["block_type", "heading_zh", "heading_en", "alignment", "text_zh", "text_en", "dynamic_type"]);
+    const allowed = new Set(["block_type", "heading_zh", "heading_en", "heading_level", "alignment", "text_zh", "text_en", "dynamic_type"]);
     if (Object.keys(block).some((key) => !allowed.has(key))) return null;
     const blockType = block.block_type;
     if (!["section_heading", "text", "dynamic"].includes(blockType)) return null;
@@ -183,6 +183,8 @@ function normalizePageBlocks(blocks) {
       if (typeof item !== "string" || item.length > 5000) return null;
       value[key] = item;
     }
+    value.heading_level = block.heading_level === undefined ? 2 : block.heading_level;
+    if (![2, 3].includes(value.heading_level)) return null;
     value.alignment = block.alignment === undefined ? "left" : block.alignment;
     if (!["left", "center", "right"].includes(value.alignment)) return null;
     value.block_type = blockType;
@@ -197,7 +199,7 @@ function normalizePageBlocks(blocks) {
 async function listPages(db) {
   const [pages, blocks] = await Promise.all([
     db.prepare("SELECT id, slug, title, title_en, status, updated_at FROM cms_pages ORDER BY slug").all(),
-    db.prepare("SELECT page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type FROM cms_page_blocks ORDER BY page_id, position").all(),
+    db.prepare("SELECT page_id, position, block_type, heading_zh, heading_en, heading_level, alignment, text_zh, text_en, dynamic_type FROM cms_page_blocks ORDER BY page_id, position").all(),
   ]);
   const byPage = new Map();
   for (const block of blocks.results) {
@@ -244,8 +246,8 @@ async function updatePage(request, db, user, slug) {
   ];
   if (blocks !== null) {
     statements.push(db.prepare("DELETE FROM cms_page_blocks WHERE page_id = ? AND EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)").bind(page.id, page.id, page.revision + 1));
-    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, alignment, text_zh, text_en, dynamic_type) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)")
-      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.alignment, block.text_zh, block.text_en, block.dynamic_type, page.id, page.revision + 1)));
+    blocks.forEach((block, position) => statements.push(db.prepare("INSERT INTO cms_page_blocks (page_id, position, block_type, heading_zh, heading_en, heading_level, alignment, text_zh, text_en, dynamic_type) SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)")
+      .bind(page.id, position, block.block_type, block.heading_zh, block.heading_en, block.heading_level, block.alignment, block.text_zh, block.text_en, block.dynamic_type, page.id, page.revision + 1)));
   }
   statements.push(db.prepare("INSERT INTO cms_page_audit_log (actor_user_id, page_id, action, from_status, to_status, note) SELECT ?, ?, 'update', ?, ?, '' WHERE EXISTS (SELECT 1 FROM cms_pages WHERE id = ? AND status IN ('draft','rejected') AND revision = ?)")
     .bind(user.id, page.id, page.status, page.status, page.id, page.revision + 1));
