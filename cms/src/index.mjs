@@ -67,11 +67,11 @@ async function publicContent(db, includeDrafts = false) {
   const visibility = includeDrafts ? "" : " WHERE status = 'published'";
   const pageVisibility = includeDrafts ? "1 = 1" : "p.status = 'published'";
   const [artists, events, partners, pages, blocks] = await Promise.all([
-    db.prepare("SELECT id, slug, name, name_en, bio, bio_en, focus, label, accent FROM cms_artists${visibility} ORDER BY sort_order, id").all(),
-    db.prepare("SELECT id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en FROM cms_events${visibility} ORDER BY event_date, id").all(),
-    db.prepare("SELECT id, slug, name, name_en, description, description_en, website FROM cms_partners${visibility} ORDER BY sort_order, id").all(),
-    db.prepare("SELECT id, slug, title, title_en FROM cms_pages${visibility} ORDER BY slug").all(),
-    db.prepare("SELECT b.page_id, b.position, b.block_type, b.heading_zh, b.heading_en, b.heading_level, b.alignment, b.text_zh, b.text_en, b.dynamic_type FROM cms_page_blocks b JOIN cms_pages p ON p.id = b.page_id WHERE ${pageVisibility} ORDER BY b.page_id, b.position").all(),
+    db.prepare(`SELECT id, slug, name, name_en, bio, bio_en, focus, label, accent FROM cms_artists${visibility} ORDER BY sort_order, id`).all(),
+    db.prepare(`SELECT id, slug, title, title_en, event_date, event_time, location, location_en, map_url, description, description_en FROM cms_events${visibility} ORDER BY event_date, id`).all(),
+    db.prepare(`SELECT id, slug, name, name_en, description, description_en, website FROM cms_partners${visibility} ORDER BY sort_order, id`).all(),
+    db.prepare(`SELECT id, slug, title, title_en FROM cms_pages${visibility} ORDER BY slug`).all(),
+    db.prepare(`SELECT b.page_id, b.position, b.block_type, b.heading_zh, b.heading_en, b.heading_level, b.alignment, b.text_zh, b.text_en, b.dynamic_type FROM cms_page_blocks b JOIN cms_pages p ON p.id = b.page_id WHERE ${pageVisibility} ORDER BY b.page_id, b.position`).all(),
   ]);
   const blocksByPage = new Map();
   for (const block of blocks.results) {
