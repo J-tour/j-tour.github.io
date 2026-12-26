@@ -186,6 +186,40 @@ class WordPressImporterTests(unittest.TestCase):
             db.close()
         self.assertEqual(owner, (1,))
 
+
+    def test_elementor_json_normalizes_backslash_physical_newlines(self):
+        payload = '[{"widgetType":"text-editor","settings":{"editor":"<h2>Story</h2>\\\n\\\n<p>Text</p>"}}]'
+        parsed = wp_import.normalize_elementor_json(payload)
+        self.assertEqual(parsed[0]["settings"]["editor"], "<h2>Story</h2>\n\n<p>Text</p>")
+
+    def test_elementor_text_structure_preserves_heading_depth_without_html(self):
+        blocks = wp_import.extract_elementor_text_structure(
+            "<h2>品牌故事</h2><p>第一段 <strong>重要</strong> 文字</p>"
+            "<h3>經營理念</h3><script>secret()</script><p>第二段</p>"
+        )
+        self.assertEqual(blocks, [
+            {"type": "heading", "level": 2, "text": "品牌故事"},
+            {"type": "text", "text": "第一段 重要 文字"},
+            {"type": "heading", "level": 3, "text": "經營理念"},
+            {"type": "text", "text": "第二段"},
+        ])
+
+    def test_elementor_inventory_classifies_empty_home_custom_widget(self):
+        payload = json.dumps([
+            {"elType": "widget", "widgetType": "jtour-block", "settings": [], "elements": []},
+            {"elType": "widget", "widgetType": "jtour-block", "settings": {"type": "events_recent"}, "elements": []},
+            {"elType": "widget", "widgetType": "text-editor", "settings": {"_css_classes": "jt-zh", "editor": "<h2>首頁</h2>"}},
+        ])
+        report = wp_import.inspect_elementor_page(payload)
+        self.assertEqual(report["unsupported_widgets"], ["empty_custom_widget"])
+        self.assertEqual(report["dynamic_blocks"], ["events_recent"])
+        self.assertEqual(report["text_editors"][0]["blocks"][0]["level"], 2)
+
+    def test_elementor_json_rejects_malformed_payload(self):
+        with self.assertRaises(wp_import.SafeImportError) as error:
+            wp_import.normalize_elementor_json("[not-json]")
+        self.assertEqual(str(error.exception), "invalid_elementor_json")
+
     def test_html_content_is_text_only(self):
         self.assertEqual(wp_import.clean_text("<p>Hello</p><script>bad()</script><p>World</p>"), "Hello\nWorld")
 
