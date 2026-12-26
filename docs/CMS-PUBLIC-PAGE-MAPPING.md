@@ -24,6 +24,15 @@
 | booking | section_heading / text | `#booking .cms-booking-content` | 建立服務、編制與流程內容；CMS 有內容時隱藏舊版靜態 fallback |
 | booking | `booking_contact` | 同上 | 只顯示「聯絡方式待確認」；不猜測或公開未核實信箱 |
 
+## WordPress Elementor page dry-run（來源盤點）
+
+- `home`：13 個 typed blocks（6 text、5 headings、2 dynamic）；略過 3 個 image/gallery widgets，以及 1 個空白 `jtour-block`。
+- `about`：16 個 typed blocks（9 text、6 headings、1 dynamic）；略過 2 個 image/gallery widgets。
+- `events`：6 個 typed blocks（3 headings、3 dynamic）；無額外略過元件。
+- `booking`：33 個 typed blocks（17 text、15 headings、1 dynamic）；略過 1 個 image/gallery widget。
+- 合計 68 個候選 blocks；所有頁面均低於 40 blocks 上限，雙語結構盤點未發現不匹配。
+- `sample-page` 不在固定頁面 allowlist，維持略過。此結果是 dry-run 候選資料，不是已匯入或已發布內容。
+
 ## 明確排除
 
 - 首頁未具型別的 `jtour-block`：等待原始元件定義及人工確認。
