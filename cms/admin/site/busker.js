@@ -70,10 +70,12 @@ try {
   const content = await loadPublicContent({ apiUrl, fallbackUrl: "/site/data/content-fallback.v2.json", credentials: "include" });
   renderMembers(content.artists);
   renderEvents(content.events);
+  renderPartners(content.partners);
   renderCmsPages({ pages: content.pages, events: content.events, document });
 } catch {
   if (memberRoot) memberRoot.textContent = "目前無法載入表演者資料，請稍後再試。";
   if (eventRoot) eventRoot.textContent = "目前無法載入活動資料，請稍後再試。";
+  if (partnerRoot) partnerRoot.textContent = "目前無法載入合作夥伴資料，請稍後再試。";
 }
 
 const menu = document.querySelector("#menu");
