@@ -1,0 +1,41 @@
+# CMS 公開頁面與現有單頁網站對照
+
+> 狀態：第一版對照規格；只適用於公開 API v2 的已發布頁面。草稿、退回及待審核頁面不會進入公開 Renderer。
+
+## 原則
+
+1. J-TOUR 現行網站是單頁式首頁，不是四個獨立路由。CMS 的 `home/about/events/booking` 是內容來源分組，不代表建立四個 URL。
+2. CMS 頁面只有在 API v2 回傳且通過 schema 驗證時才覆蓋相對應的前台區域；未設定 API、請求失敗或 fallback 無 pages 時，保留現行靜態版面。
+3. 所有文字以 DOM `textContent` 寫入，不解析或插入原始 HTML；外部地圖只允許 HTTPS 且不得帶帳密。
+4. 未完成對照的區塊明確略過，不自行猜測圖片、聯絡資料或元件用途。
+
+## 對照表
+
+| WordPress page | CMS block | 現有網站位置 | Renderer 行為 |
+|---|---|---|---|
+| home | 第一個非空 text block | `.hero .lead` | 更新首頁導言；其餘首頁版位仍由現有單頁區段承接 |
+| home | `events_recent` | `#events .events-grid` | 僅在 events 頁未提供分組時，顯示最近四筆活動 |
+| home | `calendar_compact` | 無 | 暫不渲染；避免在沒有日曆元件時產生錯誤 UI |
+| home | section headings / other text | 現有 `#about/#members/#events/#partners` | 作為內容盤點資料，不重複插入既有標題或文案 |
+| about | section_heading / text | `#about .about-copy` | CMS 頁存在時以安全 DOM 區塊取代舊文案；中英文字保留換行 |
+| about | `members` | `#members .member-grid` | 藝人資料仍由既有 artists renderer 載入，不重複建立第二份藝人清單 |
+| events | `events_upcoming` / `events_past` | `#events .events-grid` | 依台灣日期分組顯示活動；每組標題由 Renderer 建立 |
+| events | `calendar` | 無 | 暫不渲染；需先設計可及性與手機版日曆互動 |
+| booking | section_heading / text | `#booking .cms-booking-content` | 建立服務、編制與流程內容；CMS 有內容時隱藏舊版靜態 fallback |
+| booking | `booking_contact` | 同上 | 只顯示「聯絡方式待確認」；不猜測或公開未核實信箱 |
+
+## 明確排除
+
+- 首頁未具型別的 `jtour-block`：等待原始元件定義及人工確認。
+- 圖片、輪播、圖庫：未完成二進位檔盤點、授權、替代文字及排序核驗。
+- Elementor 原始 HTML/JSON：不進入公開前端。
+- `sample-page`：不在固定 slug 白名單。
+- `calendar` / `calendar_compact`：日曆 UI 尚未實作。
+- booking contact 真實聯絡資訊：必須由管理團隊確認後才可發布。
+
+## 發布與 fallback
+
+- API URL meta 保持空白，直到另行核准部署。
+- 靜態 fallback `content-fallback.v2.json` 目前 `pages: []`，因此現行首頁完全維持原有文案及版面。
+- Renderer 不改變 API 權限；公開 API 仍只回傳已發布內容。
+- 本規格不授權匯入 WordPress 頁面、不執行 D1 migration、不建立 Cloudflare 資源，也不改動 production DNS/deployment。
