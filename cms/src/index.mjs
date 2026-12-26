@@ -45,11 +45,16 @@ function hasSameOrigin(request) {
   return true;
 }
 
-async function resolveUser(ctx, db) {
+async function resolveUser(request, ctx, env, db) {
   try {
-    if (!ctx?.access) return null;
-    const identity = await ctx.access.getIdentity();
-    const email = String(identity?.email || "").trim().toLowerCase();
+    let email = "";
+    if (ctx?.access) {
+      const identity = await ctx.access.getIdentity();
+      email = String(identity?.email || "").trim().toLowerCase();
+    } else {
+      const identity = await verifyAccessJwt(request, env);
+      email = String(identity?.email || "").trim().toLowerCase();
+    }
     if (!email) return null;
     return await db.prepare("SELECT id, email, role, active FROM cms_users WHERE email = ? LIMIT 1").bind(email).first();
   } catch {
@@ -364,7 +369,7 @@ export default {
       if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { ...headers, allow: "GET" });
       return json(await publicContent(env.DB), 200, headers);
     }
-    const user = await resolveUser(ctx, env.DB);
+    const user = await resolveUser(request, ctx, env, env.DB);
     if (!user || user.active !== 1) return json({ error: "authentication_required" }, 401, headers);
     if (request.method === "GET" && url.pathname === "/api/audit") {
       if (!["super_admin", "content_admin", "reviewer"].includes(user.role)) return json({ error: "forbidden" }, 403);
