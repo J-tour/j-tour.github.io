@@ -217,6 +217,38 @@ class WordPressImporterTests(unittest.TestCase):
         self.assertEqual(report["dynamic_blocks"], ["events_recent"])
         self.assertEqual(report["text_editors"][0]["blocks"][0]["level"], 2)
 
+
+    def test_elementor_page_dry_run_pairs_bilingual_text_and_preserves_headings(self):
+        tree = [
+            {"elType": "widget", "widgetType": "jtour-section-head",
+             "settings": {"zh": "品牌故事", "en": "Our story", "align": "center"}},
+            {"elType": "widget", "widgetType": "text-editor",
+             "settings": {"_css_classes": "jt-zh", "editor": "<h2>經營理念</h2><p>中文內容</p>"}},
+            {"elType": "widget", "widgetType": "text-editor",
+             "settings": {"_css_classes": "jt-en", "editor": "<h2>What we believe</h2><p>English copy</p>"}},
+            {"elType": "widget", "widgetType": "jtour-block", "settings": [], "elements": []},
+        ]
+        posts = [{"ID": "22", "post_type": "page", "post_status": "publish", "post_name": "about", "post_title": "關於我們"}]
+        metadata = [{"post_id": "22", "meta_key": "_elementor_data", "meta_value": json.dumps(tree)}]
+        result = wp_import.build_page_dry_run(posts, metadata)
+        self.assertTrue(result["dry_run"])
+        self.assertFalse(result["applied"])
+        self.assertEqual(result["eligible_pages"], 1)
+        page = result["pages"][0]
+        self.assertEqual(page["blocks"][0]["heading_zh"], "品牌故事")
+        self.assertEqual(page["blocks"][1]["heading_level"], 2)
+        self.assertEqual(page["blocks"][1]["heading_en"], "What we believe")
+        self.assertEqual(page["blocks"][2]["text_en"], "English copy")
+        self.assertEqual(page["skipped"], ["empty_custom_widget"])
+
+    def test_elementor_page_dry_run_excludes_non_allowlisted_pages(self):
+        result = wp_import.build_page_dry_run(
+            [{"ID": "2", "post_type": "page", "post_status": "publish", "post_name": "sample-page", "post_title": "Sample"}],
+            [],
+        )
+        self.assertEqual(result["eligible_pages"], 0)
+        self.assertEqual(result["skipped_pages"][0]["reason"], "page_slug_not_allowlisted")
+
     def test_elementor_json_rejects_malformed_payload(self):
         with self.assertRaises(wp_import.SafeImportError) as error:
             wp_import.normalize_elementor_json("[not-json]")
