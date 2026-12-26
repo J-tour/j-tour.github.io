@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS cms_page_blocks (
   block_type TEXT NOT NULL CHECK (block_type IN ('section_heading','text','dynamic')),
   heading_zh TEXT NOT NULL DEFAULT '',
   heading_en TEXT NOT NULL DEFAULT '',
+  heading_level INTEGER NOT NULL DEFAULT 2 CHECK (heading_level IN (2,3)),
   alignment TEXT NOT NULL DEFAULT 'left' CHECK (alignment IN ('left','center','right')),
   text_zh TEXT NOT NULL DEFAULT '',
   text_en TEXT NOT NULL DEFAULT '',
