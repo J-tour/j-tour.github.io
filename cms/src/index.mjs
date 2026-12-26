@@ -1,3 +1,4 @@
+import { verifyAccessJwt } from "./access-jwt.mjs";
 import {
   allowedUpdateFields,
   canReadRecord,
