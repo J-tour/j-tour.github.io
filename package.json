@@ -7,7 +7,8 @@
     "dev": "python3 -m http.server 4173 --directory public",
     "check": "node --check public/config.js && node --check public/content.js && node --check public/shopify.js && node --check public/brand.js && node --check public/app.js && node --check public/busker.js && node --check public/page-renderer.js",
     "test": "node --test",
-    "build": "node --input-type=module -e \"import { rmSync, cpSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true }); cpSync('public', 'dist', { recursive: true });\""
+    "build": "node --input-type=module -e \"import { rmSync, cpSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true }); cpSync('public', 'dist', { recursive: true });\"",
+    "test:e2e": "playwright test"
   },
   "repository": {
     "type": "git",
@@ -18,5 +19,8 @@
   "type": "module",
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
   }
 }
