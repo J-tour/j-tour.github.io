@@ -311,6 +311,177 @@ def normalize_records(posts, metadata):
     report["invalid_total"] = sum(report["invalid"].values())
     return records, report
 
+
+def convert_elementor_page(value):
+    """Create a sanitized, review-only typed block plan from one Elementor page."""
+    tree = normalize_elementor_json(value)
+    widgets = []
+
+    def collect(item):
+        if isinstance(item, dict):
+            if item.get("elType") == "widget":
+                widgets.append(item)
+            for child in item.values():
+                collect(child)
+        elif isinstance(item, list):
+            for child in item:
+                collect(child)
+
+    collect(tree)
+    blocks, skipped, warnings = [], [], []
+    pending_zh = None
+
+    def localized(block, locale):
+        if block["type"] == "text":
+            return {
+                "block_type": "text",
+                "text_zh": block["text"] if locale == "zh" else "",
+                "text_en": block["text"] if locale == "en" else "",
+            }
+        if locale == "zh":
+            return {
+                "block_type": "section_heading",
+                "heading_zh": block["text"],
+                "heading_en": "",
+                "heading_level": block["level"],
+                "alignment": "left",
+            }
+        warnings.append("english_heading_without_chinese_pair")
+        return {"block_type": "text", "text_zh": "", "text_en": block["text"]}
+
+    def append_pair(zh_blocks, en_blocks):
+        count = max(len(zh_blocks), len(en_blocks))
+        for index in range(count):
+            zh = zh_blocks[index] if index < len(zh_blocks) else None
+            en = en_blocks[index] if index < len(en_blocks) else None
+            if zh and en and zh["type"] == en["type"]:
+                if zh["type"] == "heading":
+                    blocks.append({
+                        "block_type": "section_heading",
+                        "heading_zh": zh["text"],
+                        "heading_en": en["text"],
+                        "heading_level": zh["level"],
+                        "alignment": "left",
+                    })
+                else:
+                    blocks.append({
+                        "block_type": "text",
+                        "text_zh": zh["text"],
+                        "text_en": en["text"],
+                    })
+            else:
+                if zh:
+                    blocks.append(localized(zh, "zh"))
+                if en:
+                    blocks.append(localized(en, "en"))
+                if zh or en:
+                    warnings.append("bilingual_block_structure_mismatch")
+
+    def flush_pending():
+        nonlocal pending_zh
+        if pending_zh is not None:
+            append_pair(pending_zh, [])
+            pending_zh = None
+
+    for widget in widgets:
+        widget_type = widget.get("widgetType")
+        settings = widget.get("settings")
+        if widget_type == "text-editor" and isinstance(settings, dict):
+            classes = str(settings.get("_css_classes") or "").split()
+            locale = "en" if "jt-en" in classes else "zh" if "jt-zh" in classes else "unknown"
+            parsed = extract_elementor_text_structure(settings.get("editor", ""))
+            if locale == "zh":
+                flush_pending()
+                pending_zh = parsed
+            elif locale == "en":
+                if pending_zh is None:
+                    append_pair([], parsed)
+                else:
+                    append_pair(pending_zh, parsed)
+                    pending_zh = None
+            else:
+                flush_pending()
+                if parsed:
+                    skipped.append("text_editor_without_language_class")
+        elif widget_type == "jtour-section-head" and isinstance(settings, dict):
+            flush_pending()
+            zh = clean_text(settings.get("zh"), 500)
+            en = clean_text(settings.get("en"), 500)
+            if zh:
+                alignment = settings.get("align") if settings.get("align") in {"left", "center", "right"} else "left"
+                blocks.append({
+                    "block_type": "section_heading",
+                    "heading_zh": zh,
+                    "heading_en": en,
+                    "heading_level": 2,
+                    "alignment": alignment,
+                })
+            elif en:
+                warnings.append("section_heading_missing_chinese")
+        elif widget_type == "jtour-block":
+            flush_pending()
+            dynamic_type = settings.get("type") if isinstance(settings, dict) else ""
+            if dynamic_type in {"members", "calendar", "events_upcoming", "events_past", "booking_contact", "events_recent", "calendar_compact"}:
+                blocks.append({"block_type": "dynamic", "dynamic_type": dynamic_type})
+            elif not settings and not widget.get("elements"):
+                skipped.append("empty_custom_widget")
+            else:
+                skipped.append("unmapped_custom_widget")
+        elif widget_type in {"image", "gallery", "image-carousel", "slides"}:
+            flush_pending()
+            skipped.append("image_or_gallery_widget")
+        elif widget_type:
+            flush_pending()
+            skipped.append("unsupported_widget:" + str(widget_type)[:80])
+
+    flush_pending()
+    if len(blocks) > 40:
+        warnings.append("page_block_limit_exceeded")
+    return {
+        "blocks": blocks[:40],
+        "skipped": skipped,
+        "warnings": warnings,
+        "valid": len(blocks) <= 40 and not any("missing_chinese" in item for item in warnings),
+    }
+
+
+def build_page_dry_run(posts, metadata):
+    """Build a report-only plan for the four allowlisted published WordPress pages."""
+    page_slugs = {"home", "about", "events", "booking"}
+    meta_by_post = {}
+    for row in metadata:
+        if row.get("meta_key") == "_elementor_data":
+            meta_by_post.setdefault(str(row.get("post_id") or ""), row.get("meta_value") or "")
+    pages, skipped = [], []
+    for post in posts:
+        if post.get("post_type") != "page" or post.get("post_status") != "publish":
+            continue
+        slug = str(post.get("post_name") or "").strip()
+        if slug not in page_slugs:
+            skipped.append({"source_wp_id": as_int(post.get("ID"), -1), "reason": "page_slug_not_allowlisted"})
+            continue
+        source_id = as_int(post.get("ID"), -1)
+        raw = meta_by_post.get(str(source_id))
+        if source_id <= 0 or not raw:
+            skipped.append({"source_wp_id": source_id, "reason": "elementor_data_missing"})
+            continue
+        plan = convert_elementor_page(raw)
+        pages.append({
+            "source_wp_id": source_id,
+            "slug": slug,
+            "title": clean_text(post.get("post_title"), 300),
+            "title_en": "",
+            "status": "draft",
+            **plan,
+        })
+    return {
+        "dry_run": True,
+        "eligible_pages": len(pages),
+        "skipped_pages": skipped,
+        "pages": pages,
+        "applied": False,
+    }
+
 def read_dump(path):
     if path.stat().st_size > MAX_SOURCE_BYTES:
         raise SafeImportError("source_file_too_large")
@@ -467,12 +638,13 @@ def main(argv=None):
         else:
             posts, metadata = read_dump(args.source)
             records, report = normalize_records(posts, metadata)
+            page_dry_run = build_page_dry_run(posts, metadata)
             if args.apply:
                 applied = apply_sqlite(args.sqlite, records, args.source.name)
                 report.update({"applied_to_local_sqlite": True, **applied})
             else:
                 report["dry_run"] = True
-            output = {"report": report, "records": records}
+            output = {"report": report, "records": records, "page_dry_run": page_dry_run}
         if args.report:
             args.report.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(report, ensure_ascii=False, indent=2))
