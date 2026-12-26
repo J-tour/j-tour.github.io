@@ -34,7 +34,7 @@ test("last-known-good public snapshot preserves six artists and four events", as
   assert.match(html, /風城部屋/);
   assert.match(html, /booking-fallback/);
   await access(new URL("../public/page-renderer.js", import.meta.url));
-  assert.match(html, /gisneylandhsc/);
+  assert.match(html, /class="partner-grid"/);\n  assert.doesNotMatch(html, /風城部屋/);
   await access(new URL("../public/content.js", import.meta.url));
 });
 
@@ -50,4 +50,17 @@ test("responsive stylesheet honors reduced motion and visible keyboard focus", a
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /max-width:760px/);
+});
+
+
+test("CMS preview storefront uses the same partner renderer and authenticated draft API", async () => {
+  const previewHtml = await readFile(new URL("../cms/admin/site/index.html", import.meta.url), "utf8");
+  const previewJs = await readFile(new URL("../cms/admin/site/busker.js", import.meta.url), "utf8");
+  const previewContent = await readFile(new URL("../cms/admin/site/content.js", import.meta.url), "utf8");
+  const publicContent = await read("content.js");
+  assert.match(previewHtml, /name="j-tour-cms-api" content="\/api\/preview\/content"/);
+  assert.match(previewHtml, /class="partner-grid"/);
+  assert.match(previewJs, /renderPartners\(content\.partners\)/);
+  assert.equal(previewContent, publicContent);
+  assert.match(previewJs, /credentials: "include"/);
 });
