@@ -26,6 +26,12 @@ export function planPageRendering(pages) {
   };
 }
 
+function taipeiToday(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
+
 function appendTextBlock(document, parent, block) {
   if (block.block_type === "section_heading") {
     const heading = document.createElement("h3");
@@ -113,7 +119,7 @@ function renderEventGroups(document, root, events, groupTypes, today) {
   root.replaceChildren(fragment);
 }
 
-export function renderCmsPages({ pages, events = [], document, today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) }) {
+export function renderCmsPages({ pages, events = [], document, today = taipeiToday() }) {
   const plan = planPageRendering(pages);
   if (!document) return { plan, rendered: false };
   const heroIntro = document.querySelector(".hero .lead");
