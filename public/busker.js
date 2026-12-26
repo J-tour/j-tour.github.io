@@ -67,7 +67,7 @@ function renderEvents(events) {
 }
 
 try {
-  const content = await loadPublicContent({ apiUrl, fallbackUrl: "/site/data/content-fallback.v2.json", credentials: "include" });
+  const content = await loadPublicContent({ apiUrl, fallbackUrl: "/data/content-fallback.v2.json", credentials: "omit" });
   renderMembers(content.artists);
   renderEvents(content.events);
   renderPartners(content.partners);
