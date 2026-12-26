@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPublicContent, validatePublicContent } from "../public/content.js";
+import { buildPartnerMarkup, loadPublicContent, validatePublicContent } from "../public/content.js";
 
 const valid = {
   version: 2,
@@ -58,4 +58,17 @@ test("public content client fails closed when both API and fallback are invalid"
     fallbackUrl: "/fallback.json",
     fetchImpl: async () => response({ version: 1 }),
   }), /invalid_content_contract/);
+});
+
+
+test("partner renderer escapes source text and only links safe HTTPS URLs", () => {
+  const markup = buildPartnerMarkup([
+    { name: "<script>alert(1)</script>", description: "Partner & event", website: "https://example.test/path" },
+    { name: "No link", description: "", website: "javascript:alert(1)" },
+  ]);
+  assert.match(markup, /&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
+  assert.match(markup, /Partner &amp; event/);
+  assert.match(markup, /href="https:\/\/example\.test\/path"/);
+  assert.doesNotMatch(markup, /javascript:/);
+  assert.equal((markup.match(/<article class="partner">/g) || []).length, 2);
 });
