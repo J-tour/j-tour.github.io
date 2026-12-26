@@ -58,9 +58,11 @@ test("CMS preview storefront uses the same partner renderer and authenticated dr
   const previewJs = await readFile(new URL("../cms/admin/site/busker.js", import.meta.url), "utf8");
   const previewContent = await readFile(new URL("../cms/admin/site/content.js", import.meta.url), "utf8");
   const publicContent = await read("content.js");
+  const publicJs = await read("busker.js");
   assert.match(previewHtml, /name="j-tour-cms-api" content="\/api\/preview\/content"/);
   assert.match(previewHtml, /class="partner-grid"/);
   assert.match(previewJs, /renderPartners\(content\.partners\)/);
+  assert.equal(previewJs, publicJs);
   assert.equal(previewContent, publicContent);
   assert.match(previewJs, /credentials: "include"/);
 });
