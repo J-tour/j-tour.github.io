@@ -112,6 +112,120 @@ class TextOnly(HTMLParser):
         if not self.skip_depth:
             self.parts.append(data)
 
+
+class ElementorStructureParser(HTMLParser):
+    """Extract semantic headings and text without retaining executable markup."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.blocks = []
+        self.current_tag = None
+        self.current_parts = []
+
+    def _flush(self):
+        if not self.current_tag:
+            return
+        text = re.sub(r"\s+", " ", "".join(self.current_parts)).strip()
+        if text:
+            if self.current_tag.startswith("h"):
+                self.blocks.append({
+                    "type": "heading",
+                    "level": 2 if self.current_tag in {"h1", "h2"} else 3,
+                    "text": text[:5000],
+                })
+            else:
+                self.blocks.append({"type": "text", "text": text[:5000]})
+        self.current_tag, self.current_parts = None, []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote"}:
+            self._flush()
+            self.current_tag, self.current_parts = tag, []
+        elif tag == "br" and self.current_tag:
+            self.current_parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == self.current_tag:
+            self._flush()
+
+    def handle_data(self, data):
+        if self.current_tag:
+            self.current_parts.append(data)
+
+
+def normalize_elementor_json(value):
+    """Normalize the WordPress export's backslash + physical newline defect."""
+    if not isinstance(value, str) or not value.strip():
+        raise SafeImportError("invalid_elementor_json")
+    normalized = value.replace("\\\r\n", "\\n").replace("\\\n", "\\n")
+    try:
+        payload = json.loads(normalized)
+    except (TypeError, ValueError):
+        raise SafeImportError("invalid_elementor_json") from None
+    if not isinstance(payload, list):
+        raise SafeImportError("invalid_elementor_json")
+    return payload
+
+
+def extract_elementor_text_structure(value):
+    """Return report-only text/heading structure; never returns raw HTML."""
+    parser = ElementorStructureParser()
+    parser.feed(str(value or ""))
+    parser.close()
+    parser._flush()
+    return parser.blocks
+
+
+def inspect_elementor_page(value):
+    """Inventory supported Elementor widgets for a fixed-key page, report only."""
+    tree = normalize_elementor_json(value)
+    report = {
+        "text_editors": [],
+        "section_headings": [],
+        "dynamic_blocks": [],
+        "unsupported_widgets": [],
+    }
+    allowed_dynamic = {
+        "members", "calendar", "events_upcoming", "events_past",
+        "booking_contact", "events_recent", "calendar_compact",
+    }
+
+    def visit(item):
+        if isinstance(item, dict):
+            widget_type = item.get("widgetType")
+            settings = item.get("settings")
+            if widget_type == "text-editor" and isinstance(settings, dict):
+                classes = str(settings.get("_css_classes") or "").split()
+                locale = "en" if "jt-en" in classes else "zh" if "jt-zh" in classes else "unknown"
+                report["text_editors"].append({
+                    "locale": locale,
+                    "blocks": extract_elementor_text_structure(settings.get("editor", "")),
+                })
+            elif widget_type == "jtour-section-head" and isinstance(settings, dict):
+                zh = clean_text(settings.get("zh"), 500)
+                en = clean_text(settings.get("en"), 500)
+                if zh or en:
+                    report["section_headings"].append({
+                        "heading_zh": zh,
+                        "heading_en": en,
+                        "alignment": str(settings.get("align") or "left"),
+                    })
+            elif widget_type == "jtour-block":
+                dynamic_type = settings.get("type") if isinstance(settings, dict) else ""
+                if dynamic_type in allowed_dynamic:
+                    report["dynamic_blocks"].append(dynamic_type)
+                elif not settings and not item.get("elements"):
+                    report["unsupported_widgets"].append("empty_custom_widget")
+                else:
+                    report["unsupported_widgets"].append("unmapped_custom_widget")
+            for child in item.values():
+                visit(child)
+        elif isinstance(item, list):
+            for child in item:
+                visit(child)
+
+    visit(tree)
+    return report
+
 def clean_text(value, limit=5000):
     if value is None:
         return ""
