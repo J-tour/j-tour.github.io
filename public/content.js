@@ -18,11 +18,11 @@ export function validatePublicContent(value) {
   return true;
 }
 
-export async function loadPublicContent({ apiUrl = "", fallbackUrl = "/data/content-fallback.v2.json", fetchImpl = fetch } = {}) {
+export async function loadPublicContent({ apiUrl = "", fallbackUrl = "/data/content-fallback.v2.json", credentials = "omit", fetchImpl = fetch } = {}) {
   const request = async (url) => {
     const response = await fetchImpl(url, {
       headers: { accept: "application/json" },
-      credentials: "omit",
+      credentials,
       mode: "cors",
       cache: "no-cache",
     });
