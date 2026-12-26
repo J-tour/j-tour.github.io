@@ -82,7 +82,7 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
     today: "2026-12-26",
     pages: [
       page("home", [block("text", { text_zh: "首頁導言", text_en: "Home intro" })]),
-      page("about", [block("text", { text_zh: attack, text_en: "Plain text" })]),
+      page("about", [block("section_heading", { heading_zh: "品牌故事", heading_level: 2 }), block("text", { text_zh: attack, text_en: "Plain text" })]),
       page("booking", [block("section_heading", { heading_zh: "邀演服務", heading_en: "Booking" }), block("dynamic", { dynamic_type: "booking_contact" })]),
       page("events", [block("dynamic", { dynamic_type: "events_upcoming" })]),
     ],
@@ -91,8 +91,9 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
   assert.equal(result.rendered, true);
   assert.equal(fake.querySelector(".hero .lead").textContent, "首頁導言");
   assert.equal(fake.querySelector(".hero .hero-en").textContent, "Home intro");
-  assert.equal(fake.querySelector(".about-copy").children[0].tag, "h3");
-  assert.equal(fake.querySelector(".about-copy").children[0].textContent, attack + "\\n\\nPlain text");
+  assert.equal(fake.querySelector(".about-copy").children[0].tag, "h2");
+  assert.equal(fake.querySelector(".about-copy").children[0].textContent, "品牌故事");
+  assert.equal(fake.querySelector(".about-copy").children[1].textContent, attack + "\\n\\nPlain text");
   assert.equal(fake.querySelector(".booking-fallback").hidden, true);
   const eventRoot = fake.querySelector(".events-grid");
   assert.match(eventRoot.textContent, /即將演出/);
