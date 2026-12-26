@@ -93,7 +93,7 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
   assert.equal(fake.querySelector(".hero .hero-intro-en").textContent, "Home intro");
   assert.equal(fake.querySelector(".about-copy").children[0].tag, "h2");
   assert.equal(fake.querySelector(".about-copy").children[0].textContent, "品牌故事");
-  assert.equal(fake.querySelector(".about-copy").children[1].textContent, attack + "\\n\\nPlain text");
+  assert.equal(fake.querySelector(".about-copy").children[1].textContent, attack + "\n\nPlain text");
   assert.equal(fake.querySelector(".booking-fallback").hidden, true);
   const eventRoot = fake.querySelector(".events-grid");
   assert.match(eventRoot.textContent, /即將演出/);
