@@ -12,11 +12,11 @@
     {
       "binding": "DB",
       "database_name": "j-tour-cms-preview",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "8d6e14b4-0fc0-4a0f-9607-02e3a75e92ac",
       "migrations_dir": "migrations"
     }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://www.j-tour.org,https://j-tour.org"
+    "ALLOWED_ORIGINS": "https://j-tour-cms-preview.tight-band-1bd9.workers.dev"
   }
 }
