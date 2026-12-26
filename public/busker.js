@@ -1,4 +1,5 @@
 import { loadPublicContent } from "./content.js";
+import { renderCmsPages } from "./page-renderer.js";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -59,6 +60,7 @@ try {
   const content = await loadPublicContent({ apiUrl });
   renderMembers(content.artists);
   renderEvents(content.events);
+  renderCmsPages({ pages: content.pages, events: content.events, document });
 } catch {
   if (memberRoot) memberRoot.textContent = "目前無法載入表演者資料，請稍後再試。";
   if (eventRoot) eventRoot.textContent = "目前無法載入活動資料，請稍後再試。";
