@@ -6,6 +6,7 @@ export function planPageRendering(pages) {
   const homeIntro = home?.blocks.find((block) => block?.block_type === "text" && (block.text_zh?.trim() || block.text_en?.trim()));
   const aboutBlocks = about?.blocks.filter((block) => block && TEXT_BLOCKS.has(block.block_type)) || [];
   return { homeIntro: homeIntro?.text_zh || "", homeIntroEn: homeIntro?.text_en || "", aboutBlocks, hasAboutPage: aboutBlocks.length > 0,
+    showMembers: Boolean(about?.blocks.some((block) => block?.block_type === "dynamic" && block.dynamic_type === "members")),
     eventGroups: events?.blocks.filter((block) => block?.block_type === "dynamic" && ["events_upcoming", "events_past"].includes(block.dynamic_type)).map((block) => block.dynamic_type) || [],
     hasEventsPage: Boolean(events), bookingBlocks: booking?.blocks.filter((block) => block && TEXT_BLOCKS.has(block.block_type)) || [],
     bookingContact: Boolean(booking?.blocks.some((block) => block?.block_type === "dynamic" && block.dynamic_type === "booking_contact")),
