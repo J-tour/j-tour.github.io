@@ -8,7 +8,7 @@ const block = (block_type, fields = {}) => ({ block_type, ...fields });
 test("page renderer maps the four fixed CMS pages to current single-page mounts", () => {
   const plan = planPageRendering([
     page("home", [block("text", { text_zh: "首頁導言" }), block("dynamic", { dynamic_type: "events_recent" })]),
-    page("about", [block("section_heading"), block("text"), block("dynamic", { dynamic_type: "members" })]),
+    page("about", [block("section_heading", { heading_level: 2 }), block("text"), block("dynamic", { dynamic_type: "members" })]),
     page("events", [block("dynamic", { dynamic_type: "calendar" }), block("dynamic", { dynamic_type: "events_upcoming" }), block("dynamic", { dynamic_type: "events_past" })]),
     page("booking", [block("section_heading"), block("text"), block("dynamic", { dynamic_type: "booking_contact" })]),
     page("sample-page", [block("text", { text_zh: "不允許" })]),
@@ -91,6 +91,7 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
   assert.equal(result.rendered, true);
   assert.equal(fake.querySelector(".hero .lead").textContent, "首頁導言");
   assert.equal(fake.querySelector(".hero .hero-en").textContent, "Home intro");
+  assert.equal(fake.querySelector(".about-copy").children[0].tag, "h3");
   assert.equal(fake.querySelector(".about-copy").children[0].textContent, attack + "\\n\\nPlain text");
   assert.equal(fake.querySelector(".booking-fallback").hidden, true);
   const eventRoot = fake.querySelector(".events-grid");
