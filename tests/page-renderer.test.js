@@ -47,3 +47,54 @@ test("unknown pages and unsupported dynamic blocks are never mounted", () => {
   assert.equal(plan.hasAboutPage, false);
   assert.deepEqual(plan.eventGroups, []);
 });
+
+class FakeNode {
+  constructor(tag = "node") { this.tag = tag; this.children = []; this.hidden = false; this.className = ""; this._text = ""; }
+  set textContent(value) { this._text = String(value); this.children = []; }
+  get textContent() { return this._text + this.children.map((child) => child.textContent || "").join(""); }
+  append(...nodes) {
+    for (const node of nodes) {
+      if (node?.isFragment) this.children.push(...node.children);
+      else this.children.push(node);
+    }
+  }
+  replaceChildren(...nodes) { this.children = []; this._text = ""; this.append(...nodes); }
+  querySelector() { return null; }
+}
+class FakeDocument {
+  constructor() {
+    this.nodes = new Map();
+    for (const selector of [".hero .lead", ".hero .hero-en", ".about-copy", ".events-grid", ".booking .wrap", ".booking-fallback"]) {
+      this.nodes.set(selector, new FakeNode(selector));
+    }
+  }
+  querySelector(selector) { return this.nodes.get(selector) || null; }
+  createElement(tag) { return new FakeNode(tag); }
+  createTextNode(text) { return new FakeNode(String(text)); }
+  createDocumentFragment() { const node = new FakeNode("fragment"); node.isFragment = true; return node; }
+}
+
+test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", () => {
+  const fake = new FakeDocument();
+  const attack = '<img src=x onerror="alert(1)">';
+  const result = renderCmsPages({
+    document: fake,
+    today: "2026-12-26",
+    pages: [
+      page("home", [block("text", { text_zh: "首頁導言", text_en: "Home intro" })]),
+      page("about", [block("text", { text_zh: attack, text_en: "Plain text" })]),
+      page("booking", [block("section_heading", { heading_zh: "邀演服務", heading_en: "Booking" }), block("dynamic", { dynamic_type: "booking_contact" })]),
+      page("events", [block("dynamic", { dynamic_type: "events_upcoming" })]),
+    ],
+    events: [{ event_date: "2027-01-01", title: attack, event_time: "19:00", location: "Hsinchu", map_url: "javascript:alert(1)" }],
+  });
+  assert.equal(result.rendered, true);
+  assert.equal(fake.querySelector(".hero .lead").textContent, "首頁導言");
+  assert.equal(fake.querySelector(".hero .hero-en").textContent, "Home intro");
+  assert.equal(fake.querySelector(".about-copy").children[0].textContent, attack + "\\n\\nPlain text");
+  assert.equal(fake.querySelector(".booking-fallback").hidden, true);
+  const eventRoot = fake.querySelector(".events-grid");
+  assert.match(eventRoot.textContent, /即將演出/);
+  assert.match(eventRoot.textContent, new RegExp(attack.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")));
+  assert.equal(eventRoot.children[0].children[1].children.some((child) => child.tag === "a"), false);
+});
