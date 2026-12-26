@@ -36,6 +36,7 @@ jobs:
           node --test cms/tests/*.test.mjs
           python3 -m unittest cms.tests.migrations_test
           python3 -m unittest cms.tests.wp_import_test
+          python3 -m unittest cms.tests.source_parity_test
           npm run build
       - name: Upload site only
         uses: actions/upload-pages-artifact@v3
