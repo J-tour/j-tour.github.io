@@ -34,7 +34,8 @@ function taipeiToday(date = new Date()) {
 
 function appendTextBlock(document, parent, block) {
   if (block.block_type === "section_heading") {
-    const heading = document.createElement("h3");
+    const level = Number(block.heading_level) === 2 ? 2 : 3;
+    const heading = document.createElement("h" + level);
     heading.className = "cms-section-heading";
     heading.textContent = block.heading_zh || "";
     if (block.heading_en) {
