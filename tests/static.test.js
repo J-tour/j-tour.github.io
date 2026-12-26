@@ -51,8 +51,8 @@ test("responsive stylesheet honors reduced motion and visible keyboard focus", a
   const css = await read("busker.css");
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /:focus-visible/);
-  assert.match(css, /max-width:760px/);
-  assert.match(css, /\.partner\{align-items:flex-start;flex-direction:column\}/);
+  assert.match(css, /max-width:720px/);
+  assert.match(css, /\.member-grid\{grid-template-columns:1fr 1fr/);
 });
 
 
