@@ -10,11 +10,13 @@ export function planPageRendering(pages) {
   const about = bySlug.get("about");
   const events = bySlug.get("events");
   const booking = bySlug.get("booking");
-  const homeIntro = home?.blocks.find((block) => block?.block_type === "text" && block.text_zh?.trim());
+  const homeIntro = home?.blocks.find((block) => block?.block_type === "text" && (block.text_zh?.trim() || block.text_en?.trim()));
+  const aboutBlocks = about?.blocks.filter((block) => block && TEXT_BLOCKS.has(block.block_type)) || [];
   return {
     homeIntro: homeIntro?.text_zh || "",
-    aboutBlocks: about?.blocks.filter((block) => block && TEXT_BLOCKS.has(block.block_type)) || [],
-    hasAboutPage: Boolean(about),
+    homeIntroEn: homeIntro?.text_en || "",
+    aboutBlocks,
+    hasAboutPage: aboutBlocks.length > 0,
     showMembers: Boolean(about?.blocks.some((block) => block?.block_type === "dynamic" && block.dynamic_type === "members")),
     eventGroups: events?.blocks.filter((block) => block?.block_type === "dynamic" && ["events_upcoming", "events_past"].includes(block.dynamic_type)).map((block) => block.dynamic_type) || [],
     hasEventsPage: Boolean(events),
@@ -111,11 +113,13 @@ function renderEventGroups(document, root, events, groupTypes, today) {
   root.replaceChildren(fragment);
 }
 
-export function renderCmsPages({ pages, events = [], document, today = new Date().toISOString().slice(0, 10) }) {
+export function renderCmsPages({ pages, events = [], document, today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) }) {
   const plan = planPageRendering(pages);
   if (!document) return { plan, rendered: false };
   const heroIntro = document.querySelector(".hero .lead");
   if (heroIntro && plan.homeIntro) heroIntro.textContent = plan.homeIntro;
+  const heroIntroEn = document.querySelector(".hero .hero-en");
+  if (heroIntroEn && plan.homeIntroEn) heroIntroEn.textContent = plan.homeIntroEn;
 
   const aboutRoot = document.querySelector(".about-copy");
   if (aboutRoot && plan.hasAboutPage) {
