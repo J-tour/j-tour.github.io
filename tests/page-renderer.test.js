@@ -64,7 +64,7 @@ class FakeNode {
 class FakeDocument {
   constructor() {
     this.nodes = new Map();
-    for (const selector of [".hero .lead", ".hero .hero-en", ".about-copy", ".events-grid", ".booking .wrap", ".booking-fallback"]) {
+    for (const selector of [".hero .lead", ".hero .hero-intro-en", ".about-copy", ".events-grid", ".booking .wrap", ".booking-fallback"]) {
       this.nodes.set(selector, new FakeNode(selector));
     }
   }
@@ -90,7 +90,7 @@ test("renderer writes untrusted CMS copy as text and preserves safe fallbacks", 
   });
   assert.equal(result.rendered, true);
   assert.equal(fake.querySelector(".hero .lead").textContent, "首頁導言");
-  assert.equal(fake.querySelector(".hero .hero-en").textContent, "Home intro");
+  assert.equal(fake.querySelector(".hero .hero-intro-en").textContent, "Home intro");
   assert.equal(fake.querySelector(".about-copy").children[0].tag, "h2");
   assert.equal(fake.querySelector(".about-copy").children[0].textContent, "品牌故事");
   assert.equal(fake.querySelector(".about-copy").children[1].textContent, attack + "\\n\\nPlain text");
