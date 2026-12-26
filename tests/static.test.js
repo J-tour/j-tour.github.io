@@ -24,6 +24,8 @@ test("last-known-good public snapshot preserves six artists and four events", as
   assert.equal(snapshot.version, 2);
   assert.deepEqual(snapshot.artists.map((artist) => artist.name), ["Dipsy","家齊","Sean","昊昊","Kian","忻妍"]);
   assert.deepEqual(snapshot.events.map((event) => event.title), ["【愛的發聲練習 Ⅰ】","【愛的發聲練習 Ⅱ】","彩虹地景音樂會","新竹彩虹文化祭前導活動"]);
+  assert.deepEqual(snapshot.partners.map((partner) => partner.name), ["風城部屋"]);
+  assert.equal(snapshot.partners[0].website, "https://www.instagram.com/gisneylandhsc/");
   assert.equal(snapshot.events.find((event) => event.event_date === "2026-09-18").event_time, "18:00–20:00");
   const js = await read("busker.js");
   assert.match(js, /loadPublicContent/);
@@ -60,10 +62,13 @@ test("CMS preview storefront uses the same partner renderer and authenticated dr
   const previewContent = await readFile(new URL("../cms/admin/site/content.js", import.meta.url), "utf8");
   const publicContent = await read("content.js");
   const publicJs = await read("busker.js");
+  const previewFallback = await readFile(new URL("../cms/admin/site/data/content-fallback.v2.json", import.meta.url), "utf8");
+  const publicFallback = await read("data/content-fallback.v2.json");
   assert.match(previewHtml, /name="j-tour-cms-api" content="\/api\/preview\/content"/);
   assert.match(previewHtml, /class="partner-grid"/);
   assert.match(previewJs, /renderPartners\(content\.partners\)/);
   assert.equal(previewJs, publicJs);
+  assert.equal(previewFallback, publicFallback);
   assert.equal(previewContent, publicContent);
   assert.match(previewJs, /credentials: "include"/);
 });
