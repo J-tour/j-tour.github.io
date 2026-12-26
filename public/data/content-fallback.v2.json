@@ -112,6 +112,15 @@
       "description_en": ""
     }
   ],
-  "partners": [],
+  "partners": [
+    {
+      "slug": "風城部屋",
+      "name": "風城部屋",
+      "name_en": "",
+      "description": "新竹彩虹文化祭 2024–2026",
+      "description_en": "Hsinchu Rainbow Festival 2024–2026",
+      "website": "https://www.instagram.com/gisneylandhsc/"
+    }
+  ],
   "pages": []
 }
