@@ -152,12 +152,13 @@ test("page editor updates blocks with revision compare-and-set and audit", async
   const request = new Request("https://admin.example.test/api/pages/about", {
     method: "PATCH",
     headers: { origin: "https://admin.example.test", "content-type": "application/json" },
-    body: JSON.stringify({ title: "關於我們", blocks: [{ block_type: "section_heading", heading_zh: "我們的堅持", heading_en: "What we stand for", alignment: "left" }] }),
+    body: JSON.stringify({ title: "關於我們", blocks: [{ block_type: "section_heading", heading_zh: "我們的堅持", heading_en: "What we stand for", heading_level: 2, alignment: "left" }] }),
   });
   const response = await worker.fetch(request, { DB: db }, { access: { async getIdentity() { return { email: "editor@example.test" }; } } });
   assert.equal(response.status, 200);
   assert.equal(db.batches.length, 1);
   assert.match(db.batches[0][0].sql, /revision = \?/);
+  assert.ok(db.batches[0].some((statement) => statement.sql.includes("heading_level")));
   assert.ok(db.batches[0].some((statement) => statement.sql.includes("cms_page_audit_log")));
 });
 
