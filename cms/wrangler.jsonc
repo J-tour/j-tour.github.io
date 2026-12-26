@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "j-tour-cms-preview",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-12-25",
+  "assets": {
+    "directory": "./admin",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "j-tour-cms-preview",
+      "database_id": "8d6e14b4-0fc0-4a0f-9607-02e3a75e92ac",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://j-tour-cms-preview.tight-band-1bd9.workers.dev",
+    "ACCESS_TEAM_DOMAIN": "https://bongboloo.cloudflareaccess.com",
+    "ACCESS_AUD": "fe2a20906a9d3c9d428d87ed7a320124c90520976583a0cf25bb05244bd3d9c0"
+  }
+}

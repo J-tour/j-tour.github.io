@@ -1,0 +1,539 @@
+{
+  "source_archive": "local-20261209-131847.sql.gz",
+  "source_archive_sha256": "d38debcd19ffac391e0d3d3b41ee9e3e91dbaf1947841db19e19c129c8f9f8a1",
+  "posts": [
+    {
+      "ID": "5",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "Dipsy",
+      "post_name": "dipsy",
+      "menu_order": "1"
+    },
+    {
+      "ID": "7",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "家齊",
+      "post_name": "%e5%ae%b6%e9%bd%8a",
+      "menu_order": "2"
+    },
+    {
+      "ID": "9",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "Sean",
+      "post_name": "sean",
+      "menu_order": "3"
+    },
+    {
+      "ID": "11",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "昊昊",
+      "post_name": "%e6%98%8a%e6%98%8a",
+      "menu_order": "4"
+    },
+    {
+      "ID": "13",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "Kian",
+      "post_name": "kian",
+      "menu_order": "5"
+    },
+    {
+      "ID": "15",
+      "post_type": "jt_member",
+      "post_status": "publish",
+      "post_title": "忻妍",
+      "post_name": "%e5%bf%bb%e5%a6%8d",
+      "menu_order": "6"
+    },
+    {
+      "ID": "17",
+      "post_type": "jt_event",
+      "post_status": "publish",
+      "post_title": "【愛的發聲練習 Ⅰ】",
+      "post_name": "%e3%80%90%e6%84%9b%e7%9a%84%e7%99%bc%e8%81%b2%e7%b7%b4%e7%bf%92-%e2%85%b0%e3%80%91",
+      "menu_order": "1"
+    },
+    {
+      "ID": "19",
+      "post_type": "jt_event",
+      "post_status": "publish",
+      "post_title": "【愛的發聲練習 Ⅱ】",
+      "post_name": "%e3%80%90%e6%84%9b%e7%9a%84%e7%99%bc%e8%81%b2%e7%b7%b4-%e2%85%b1%e3%80%91",
+      "menu_order": "2"
+    },
+    {
+      "ID": "21",
+      "post_type": "jt_event",
+      "post_status": "publish",
+      "post_title": "彩虹地景音樂會",
+      "post_name": "%e3%80%90%e6%84%9b%e7%9a%84%e7%99%bc%e8%81%b2%e7%b7%b4%e7%bf%92-%e2%85%b2%e3%80%91",
+      "menu_order": "3"
+    },
+    {
+      "ID": "25",
+      "post_type": "jt_partner",
+      "post_status": "publish",
+      "post_title": "風城部屋",
+      "post_name": "%e9%a2%a8%e5%9f%8e%e9%83%a8%e5%b1%8b",
+      "menu_order": "1"
+    },
+    {
+      "ID": "53",
+      "post_type": "jt_event",
+      "post_status": "publish",
+      "post_title": "新竹彩虹文化祭前導活動",
+      "post_name": "%e6%96%b0%e7%ab%b9%e5%bd%a9%e8%99%b9%e6%96%87%e5%8c%96%e7%a5%ad%e5%89%8d%e5%b0%8e%e6%b4%bb%e5%8b%95",
+      "menu_order": "0"
+    }
+  ],
+  "metadata": [
+    {
+      "post_id": 5,
+      "meta_key": "jt_label",
+      "meta_value": "DIPSY"
+    },
+    {
+      "post_id": 5,
+      "meta_key": "jt_accent",
+      "meta_value": "#8e80a8"
+    },
+    {
+      "post_id": 5,
+      "meta_key": "jt_focus",
+      "meta_value": "45% 30%"
+    },
+    {
+      "post_id": 5,
+      "meta_key": "jt_bio",
+      "meta_value": "絕世美聲，擅長透過溫暖的聲線感動人心，傳遞正念，療癒群眾。"
+    },
+    {
+      "post_id": 5,
+      "meta_key": "jt_bio_en",
+      "meta_value": "A breathtaking voice. His warm tone moves hearts, spreads positivity and heals the crowd."
+    },
+    {
+      "post_id": 7,
+      "meta_key": "jt_label",
+      "meta_value": "家齊"
+    },
+    {
+      "post_id": 7,
+      "meta_key": "jt_accent",
+      "meta_value": "#a88b6a"
+    },
+    {
+      "post_id": 7,
+      "meta_key": "jt_focus",
+      "meta_value": "62% 30%"
+    },
+    {
+      "post_id": 7,
+      "meta_key": "jt_bio",
+      "meta_value": "頂尖的撥弦樂器演奏家，彈指之間通透的音色行雲流水。"
+    },
+    {
+      "post_id": 7,
+      "meta_key": "jt_bio_en",
+      "meta_value": "A top-notch string player. Clear, flowing tones glide from his fingertips."
+    },
+    {
+      "post_id": 9,
+      "meta_key": "jt_label",
+      "meta_value": "SEAN"
+    },
+    {
+      "post_id": 9,
+      "meta_key": "jt_accent",
+      "meta_value": "#7f9479"
+    },
+    {
+      "post_id": 9,
+      "meta_key": "jt_focus",
+      "meta_value": "45% 35%"
+    },
+    {
+      "post_id": 9,
+      "meta_key": "jt_bio",
+      "meta_value": "彈唱俏皮地遊走在嘻哈與抒情樂間，總能在模進中帶來弦外之音。"
+    },
+    {
+      "post_id": 9,
+      "meta_key": "jt_bio_en",
+      "meta_value": "Playful vocals and guitar wandering between hip-hop and ballads, always finding the notes between the lines."
+    },
+    {
+      "post_id": 11,
+      "meta_key": "jt_label",
+      "meta_value": "昊昊"
+    },
+    {
+      "post_id": 11,
+      "meta_key": "jt_accent",
+      "meta_value": "#d4caa3"
+    },
+    {
+      "post_id": 11,
+      "meta_key": "jt_focus",
+      "meta_value": "45% 6%"
+    },
+    {
+      "post_id": 11,
+      "meta_key": "jt_bio",
+      "meta_value": "浪漫知性的全方位音樂人，縝密地計算下個音符的降落點。"
+    },
+    {
+      "post_id": 11,
+      "meta_key": "jt_bio_en",
+      "meta_value": "A romantic, thoughtful all-round musician who carefully works out where the next note will land."
+    },
+    {
+      "post_id": 13,
+      "meta_key": "jt_label",
+      "meta_value": "KIAN"
+    },
+    {
+      "post_id": 13,
+      "meta_key": "jt_accent",
+      "meta_value": "#899db5"
+    },
+    {
+      "post_id": 13,
+      "meta_key": "jt_focus",
+      "meta_value": "55% 30%"
+    },
+    {
+      "post_id": 13,
+      "meta_key": "jt_bio",
+      "meta_value": "真摯的吟遊詩人，訴說著都會、城市、田野間市井小民大大小小的故事。"
+    },
+    {
+      "post_id": 13,
+      "meta_key": "jt_bio_en",
+      "meta_value": "A sincere troubadour, telling the big and small stories of everyday people in the city and the countryside."
+    },
+    {
+      "post_id": 15,
+      "meta_key": "jt_label",
+      "meta_value": "忻妍"
+    },
+    {
+      "post_id": 15,
+      "meta_key": "jt_accent",
+      "meta_value": "#b99f9b"
+    },
+    {
+      "post_id": 15,
+      "meta_key": "jt_focus",
+      "meta_value": "50% 4%"
+    },
+    {
+      "post_id": 15,
+      "meta_key": "jt_bio",
+      "meta_value": "清新脫俗的鄰家女生，撥弦、鍵盤、唱作俱佳，與原聲樂器最合拍。"
+    },
+    {
+      "post_id": 15,
+      "meta_key": "jt_bio_en",
+      "meta_value": "The fresh girl next door. Strings, keys, singing and songwriting, and most at home with acoustic instruments."
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_title_en",
+      "meta_value": "Voice of Love Practice I"
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_date",
+      "meta_value": "3/8  15:00~17:00"
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_location",
+      "meta_value": "新竹市東門圓環地下入口處"
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_location_en",
+      "meta_value": "East Gate Roundabout underground entrance, Hsinchu"
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_event_date",
+      "meta_value": "2025-03-08"
+    },
+    {
+      "post_id": 17,
+      "meta_key": "jt_map",
+      "meta_value": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E7%AB%B9%E5%B8%82%E6%9D%B1%E9%96%80%E5%9C%93%E7%92%B0"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_title_en",
+      "meta_value": "Voice of Love Practice II"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_date",
+      "meta_value": "6/7  14:00~16:00"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_location",
+      "meta_value": "桃園市中壢區大時鐘廣場"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_location_en",
+      "meta_value": "Big Clock Plaza, Zhongli, Taoyuan"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_event_date",
+      "meta_value": "2025-06-07"
+    },
+    {
+      "post_id": 19,
+      "meta_key": "jt_map",
+      "meta_value": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%A3%A2%E5%A4%A7%E6%99%82%E9%90%98%E5%BB%A3%E5%A0%B4"
+    },
+    {
+      "post_id": 21,
+      "meta_key": "jt_date",
+      "meta_value": "9/6 18:00~20:00"
+    },
+    {
+      "post_id": 21,
+      "meta_key": "jt_location",
+      "meta_value": "新竹東門城地下道階梯"
+    },
+    {
+      "post_id": 21,
+      "meta_key": "jt_event_date",
+      "meta_value": "2025-09-06"
+    },
+    {
+      "post_id": 21,
+      "meta_key": "jt_map",
+      "meta_value": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8"
+    },
+    {
+      "post_id": 25,
+      "meta_key": "jt_url",
+      "meta_value": "https://www.instagram.com/gisneylandhsc/"
+    },
+    {
+      "post_id": 25,
+      "meta_key": "jt_caption",
+      "meta_value": "新竹彩虹文化祭 2024–2026"
+    },
+    {
+      "post_id": 25,
+      "meta_key": "jt_caption_en",
+      "meta_value": "Hsinchu Rainbow Festival 2024–2026"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_title_en",
+      "meta_value": "Straight Outta Hsinchu LGBTQ+ Festival Prelude Event"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_event_date",
+      "meta_value": "2026-09-18"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_date",
+      "meta_value": "9/18 18:00~20:00"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_location",
+      "meta_value": "新竹市東門圓環內廣場（迎曦門）"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_location_en",
+      "meta_value": "Hsinchu East Gate(Yingxi Gate)"
+    },
+    {
+      "post_id": 53,
+      "meta_key": "jt_map",
+      "meta_value": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8"
+    }
+  ],
+  "preview_snapshot_at": "2026-12-26T11:22:01Z",
+  "preview_snapshot": {
+    "artists": [
+      {
+        "source_wp_id": 5,
+        "slug": "dipsy",
+        "name": "Dipsy",
+        "name_en": "",
+        "bio": "絕世美聲，擅長透過溫暖的聲線感動人心，傳遞正念，療癒群眾。",
+        "bio_en": "A breathtaking voice. His warm tone moves hearts, spreads positivity and heals the crowd.",
+        "focus": "45% 30%",
+        "label": "DIPSY",
+        "accent": "#8e80a8",
+        "sort_order": 1,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 7,
+        "slug": "家齊",
+        "name": "家齊",
+        "name_en": "",
+        "bio": "頂尖的撥弦樂器演奏家，彈指之間通透的音色行雲流水。",
+        "bio_en": "A top-notch string player. Clear, flowing tones glide from his fingertips.",
+        "focus": "62% 30%",
+        "label": "家齊",
+        "accent": "#a88b6a",
+        "sort_order": 2,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 9,
+        "slug": "sean",
+        "name": "Sean",
+        "name_en": "",
+        "bio": "彈唱俏皮地遊走在嘻哈與抒情樂間，總能在模進中帶來弦外之音。",
+        "bio_en": "Playful vocals and guitar wandering between hip-hop and ballads, always finding the notes between the lines.",
+        "focus": "45% 35%",
+        "label": "SEAN",
+        "accent": "#7f9479",
+        "sort_order": 3,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 11,
+        "slug": "昊昊",
+        "name": "昊昊",
+        "name_en": "Haw",
+        "bio": "浪漫知性的全方位音樂人，縝密地計算下個音符的降落點。",
+        "bio_en": "A romantic, thoughtful all-round musician who carefully works out where the next note will land.",
+        "focus": "45% 6%",
+        "label": "昊昊",
+        "accent": "#d4caa3",
+        "sort_order": 4,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 13,
+        "slug": "kian",
+        "name": "Kian",
+        "name_en": "",
+        "bio": "真摯的吟遊詩人，訴說著都會、城市、田野間市井小民大大小小的故事。",
+        "bio_en": "A sincere troubadour, telling the big and small stories of everyday people in the city and the countryside.",
+        "focus": "55% 30%",
+        "label": "KIAN",
+        "accent": "#899db5",
+        "sort_order": 5,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 15,
+        "slug": "忻妍",
+        "name": "忻妍",
+        "name_en": "",
+        "bio": "清新脫俗的鄰家女生，撥弦、鍵盤、唱作俱佳，與原聲樂器最合拍。",
+        "bio_en": "The fresh girl next door. Strings, keys, singing and songwriting, and most at home with acoustic instruments.",
+        "focus": "50% 4%",
+        "label": "忻妍",
+        "accent": "#b99f9b",
+        "sort_order": 6,
+        "status": "draft"
+      }
+    ],
+    "events": [
+      {
+        "source_wp_id": 17,
+        "slug": "【愛的發聲練習-ⅰ】",
+        "title": "【愛的發聲練習 Ⅰ】",
+        "title_en": "Voice of Love Practice I",
+        "event_date": "2025-03-08",
+        "event_time": "3/8  15:00~17:00",
+        "location": "新竹市東門圓環地下入口處",
+        "location_en": "East Gate Roundabout underground entrance, Hsinchu",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E7%AB%B9%E5%B8%82%E6%9D%B1%E9%96%80%E5%9C%93%E7%92%B0",
+        "description": "",
+        "description_en": "",
+        "sort_order": 1,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 19,
+        "slug": "【愛的發聲練習-ⅱ】",
+        "title": "【愛的發聲練習 Ⅱ】",
+        "title_en": "Voice of Love Practice II",
+        "event_date": "2025-06-07",
+        "event_time": "6/7  14:00~16:00",
+        "location": "桃園市中壢區大時鐘廣場",
+        "location_en": "Big Clock Plaza, Zhongli, Taoyuan",
+        "map_url": "https://www.google.com/maps/search/?api=1&query=%E4%B8%AD%E5%A3%A2%E5%A4%A7%E6%99%82%E9%90%98%E5%BB%A3%E5%A0%B4",
+        "description": "",
+        "description_en": "",
+        "sort_order": 2,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 21,
+        "slug": "【愛的發聲練習-ⅲ】",
+        "title": "彩虹地景音樂會",
+        "title_en": "",
+        "event_date": "2025-09-06",
+        "event_time": "9/6 18:00~20:00",
+        "location": "新竹東門城地下道階梯",
+        "location_en": "",
+        "map_url": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8",
+        "description": "",
+        "description_en": "",
+        "sort_order": 3,
+        "status": "draft"
+      },
+      {
+        "source_wp_id": 53,
+        "slug": "新竹彩虹文化祭前導活動",
+        "title": "新竹彩虹文化祭前導活動",
+        "title_en": "Straight Outta Hsinchu LGBTQ+ Festival Prelude Event",
+        "event_date": "2026-09-18",
+        "event_time": "9/18 18:00~20:00",
+        "location": "新竹市東門圓環內廣場（迎曦門）",
+        "location_en": "Hsinchu East Gate(Yingxi Gate)",
+        "map_url": "https://maps.app.goo.gl/zVjwByPwd1fX9mLi8",
+        "description": "",
+        "description_en": "",
+        "sort_order": 0,
+        "status": "draft"
+      }
+    ],
+    "partners": [
+      {
+        "source_wp_id": 25,
+        "slug": "風城部屋",
+        "name": "風城部屋",
+        "name_en": "",
+        "description": "新竹彩虹文化祭 2024–2026",
+        "description_en": "Hsinchu Rainbow Festival 2024–2026",
+        "website": "https://www.instagram.com/gisneylandhsc/",
+        "sort_order": 1,
+        "status": "draft"
+      }
+    ]
+  },
+  "allowed_target_enrichments": [
+    {
+      "collection": "artists",
+      "source_wp_id": 11,
+      "field": "name_en",
+      "value": "Haw",
+      "source_value": "",
+      "note": "Preview-only enrichment absent from the supplied WordPress SQL; preserve, do not overwrite."
+    }
+  ]
+}

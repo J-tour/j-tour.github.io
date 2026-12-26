@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="same-origin">
+  <title>J-TOUR 管理後台</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">J-TOUR <span>管理後台</span></a>
+    <a class="preview-link" href="/site/" target="_blank" rel="noopener noreferrer">公開前台預覽 ↗</a>
+    <div id="identity" aria-live="polite">驗證登入狀態中…</div>
+  </header>
+  <div class="layout">
+    <nav class="sidebar" aria-label="管理選單">
+      <p class="eyebrow">CONTENT</p>
+      <button data-section="artists" class="active">藝人資料</button>
+      <button data-section="events">演出活動</button>
+      <button data-section="partners">合作夥伴</button>
+      <button data-page-section="pages" id="pages-nav" hidden>網站頁面</button>
+      <p class="eyebrow admin-only" id="admin-menu-label">ADMINISTRATION</p>
+      <button data-admin-section="users" id="users-nav" class="admin-only" hidden>使用者管理</button>
+    </nav>
+    <main>
+      <p class="eyebrow">J-TOUR / CONTENT MANAGEMENT</p>
+      <h1 id="heading">藝人資料</h1>
+      <p id="notice" role="status">載入中…</p>
+      <section id="records" class="records" aria-live="polite"></section>
+    </main>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

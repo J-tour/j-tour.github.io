@@ -1,0 +1,64 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS cms_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  role TEXT NOT NULL CHECK (role IN ('super_admin','content_admin','editor','reviewer','artist','partner')),
+  active INTEGER NOT NULL DEFAULT 1 CHECK (active IN (0,1)),
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cms_artists (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_wp_id INTEGER UNIQUE,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  name_en TEXT NOT NULL DEFAULT '',
+  bio TEXT NOT NULL DEFAULT '',
+  bio_en TEXT NOT NULL DEFAULT '',
+  focus TEXT NOT NULL DEFAULT '',
+  label TEXT NOT NULL DEFAULT '',
+  accent TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  owner_user_id INTEGER REFERENCES cms_users(id) ON DELETE SET NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cms_partners (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_wp_id INTEGER UNIQUE,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  name_en TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  description_en TEXT NOT NULL DEFAULT '',
+  website TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  owner_user_id INTEGER REFERENCES cms_users(id) ON DELETE SET NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS cms_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  source_wp_id INTEGER UNIQUE,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  title_en TEXT NOT NULL DEFAULT '',
+  event_date TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  location_en TEXT NOT NULL DEFAULT '',
+  map_url TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  description_en TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','submitted','published','archived')),
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_cms_artists_owner ON cms_artists(owner_user_id);
+CREATE INDEX IF NOT EXISTS idx_cms_partners_owner ON cms_partners(owner_user_id);
+CREATE INDEX IF NOT EXISTS idx_cms_artists_public ON cms_artists(status, sort_order);
+CREATE INDEX IF NOT EXISTS idx_cms_partners_public ON cms_partners(status, sort_order);
+CREATE INDEX IF NOT EXISTS idx_cms_events_public ON cms_events(status, event_date);
