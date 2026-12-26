@@ -1,3 +1,27 @@
+const escapeMarkup = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[char]));
+
+function safePartnerUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+export function buildPartnerMarkup(partners) {
+  if (!Array.isArray(partners)) return "";
+  return partners.map((partner) => {
+    const name = escapeMarkup(partner?.name || "");
+    const description = partner?.description ? "<p>" + escapeMarkup(partner.description) + "</p>" : "";
+    const url = safePartnerUrl(partner?.website || "");
+    const link = url ? '<a href="' + escapeMarkup(url) + '" target="_blank" rel="noopener noreferrer">造訪合作夥伴 ↗</a>' : "";
+    return '<article class="partner"><strong>' + name + '</strong><div class="partner-details">' + description + link + '</div></article>';
+  }).join("");
+}
+
 export function validatePublicContent(value) {
   if (!value || typeof value !== "object" || Array.isArray(value) || value.version !== 2) return false;
   if (!["artists", "events", "partners", "pages"].every((key) => Array.isArray(value[key]))) return false;
