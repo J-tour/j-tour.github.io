@@ -20,11 +20,16 @@ jobs:
         uses: actions/setup-node@v4.4.0
         with:
           node-version: 22
+      - name: Install browser test runtime
+        run: |
+          npm install --no-save @playwright/test@1.58.2
+          npx playwright install --with-deps chromium
       - name: Validate
         run: |
           node --version
           npm run check
           npm test
+          npm run test:e2e
           node --check cms/src/index.mjs
           node --check cms/src/authorization.mjs
           node --check cms/admin/app.js
