@@ -50,6 +50,7 @@ test("responsive stylesheet honors reduced motion and visible keyboard focus", a
   assert.match(css, /prefers-reduced-motion:reduce/);
   assert.match(css, /:focus-visible/);
   assert.match(css, /max-width:760px/);
+  assert.match(css, /\.partner\{align-items:flex-start;flex-direction:column\}/);
 });
 
 
