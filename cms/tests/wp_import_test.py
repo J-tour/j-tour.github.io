@@ -195,12 +195,13 @@ class WordPressImporterTests(unittest.TestCase):
     def test_elementor_text_structure_preserves_heading_depth_without_html(self):
         blocks = wp_import.extract_elementor_text_structure(
             "<h2>品牌故事</h2><p>第一段 <strong>重要</strong> 文字</p>"
-            "<h3>經營理念</h3><script>secret()</script><p>第二段</p>"
+            "<h3>經營理念</h3><p>保留<script>secret()</script>安全文字</p><p>第二段</p>"
         )
         self.assertEqual(blocks, [
             {"type": "heading", "level": 2, "text": "品牌故事"},
             {"type": "text", "text": "第一段 重要 文字"},
             {"type": "heading", "level": 3, "text": "經營理念"},
+            {"type": "text", "text": "保留安全文字"},
             {"type": "text", "text": "第二段"},
         ])
 
