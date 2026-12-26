@@ -14,7 +14,7 @@ function dbFor(role = "editor") {
           return null;
         },
         async all() {
-          if (sql.includes("FROM cms_artists")) return { results: [{ id: 1, slug: "artist", name: "Artist", status: "draft", owner_user_id: 99 }] };
+          if (sql.includes("FROM cms_artists")) return { results: [{ id: 1, slug: "artist", name: "Artist" }] };
           if (sql.includes("FROM cms_events")) return { results: [] };
           if (sql.includes("FROM cms_partners")) return { results: [] };
           if (sql.includes("FROM cms_pages")) return { results: [{ id: 4, slug: "about", title: "About", title_en: "" }] };
