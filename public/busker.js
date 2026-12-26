@@ -2,7 +2,7 @@ import { buildPartnerMarkup, loadPublicContent } from "./content.js";
 import { renderCmsPages } from "./page-renderer.js";
 
 const MEDIA = "https://www.j-tour.org/wp-content/uploads/2026/12/";
-const portraits = { "dipsy":"m-dipsy-900x900.jpg", "jia-qi":"m-jiaqi-900x900.jpg", "sean":"m-sean-900x900.jpg", "hao-hao":"m-haohao-900x900.jpg", "kian":"m-kian-900x900.jpg", "xin-yan":"m-xinyan-900x900.jpg" };
+const portraits = { "dipsy":"m-dipsy-900x900.jpg", "jia-qi":"m-jiaqi-900x900.jpg", "sean":"m-sean.jpg", "hao-hao":"m-haohao-900x900.jpg", "kian":"m-kian-900x900.jpg", "xin-yan":"m-xinyan-900x900.jpg" };
 const eventPosters = { "voice-of-love-practice-i":"poster-1-trim.jpg", "voice-of-love-practice-ii":"poster-2-trim.jpg", "rainbow-landscape-concert":"20250906-彩虹地景音樂會-640x800.jpg", "hsinchu-rainbow-festival-prelude":"20260919-%E6%96%B0%E7%AB%B9%E5%BD%A9%E8%99%B9%E6%96%87%E5%8C%96%E7%A5%AD%E3%80%8C%E7%A7%BB%E8%B5%B7%E5%BD%8E%E6%96%B0%E7%AB%B9%E3%80%8D-600x800.jpg" };
 const accents = ["#c7c8c8","#d9c8a9","#c4d0cb","#d6c4c4","#c4c9d8","#d0d0b9"];
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
@@ -41,9 +41,105 @@ function renderPartners(partners) {
   }).join("");
 }
 
+
+function renderCalendar(events) {
+  const root = document.querySelector("#home-calendar");
+  const grid = document.querySelector("#calendar-grid");
+  const monthLabel = document.querySelector("#calendar-month");
+  const detail = document.querySelector("#calendar-detail");
+  if (!root || !grid || !monthLabel || !detail) return;
+  const eventMap = new Map();
+  for (const event of events) {
+    if (!event.event_date) continue;
+    const list = eventMap.get(event.event_date) || [];
+    list.push(event);
+    eventMap.set(event.event_date, list);
+  }
+  const today = new Date();
+  let month = new Date(today.getFullYear(), today.getMonth(), 1);
+  let selected = [today.getFullYear(), String(today.getMonth()+1).padStart(2,"0"), String(today.getDate()).padStart(2,"0")].join("-");
+  const keyFor = (date) => [date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),String(date.getDate()).padStart(2,"0")].join("-");
+  const showSelected = () => {
+    detail.replaceChildren();
+    const heading = document.createElement("h3");
+    heading.textContent = new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(new Date(selected+"T12:00:00"));
+    detail.append(heading);
+    const list = eventMap.get(selected) || [];
+    if (!list.length) {
+      const empty = document.createElement("p");
+      empty.className = "calendar-empty";
+      empty.textContent = "這一天沒有已登錄的演出。";
+      detail.append(empty);
+      return;
+    }
+    for (const event of list) {
+      const item = document.createElement("p");
+      const title = document.createElement("strong");
+      title.textContent = event.title || "";
+      const meta = document.createElement("span");
+      meta.textContent = " — " + [event.event_time,event.location].filter(Boolean).join(" · ");
+      item.append(title,meta);
+      const mapUrl = safeExternalUrl(event.map_url);
+      if (mapUrl) {
+        const link = document.createElement("a");
+        link.href = mapUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = " 查看地圖 ↗";
+        item.append(link);
+      }
+      detail.append(item);
+    }
+  };
+  const draw = () => {
+    monthLabel.textContent = new Intl.DateTimeFormat("en",{month:"long",year:"numeric"}).format(month);
+    grid.replaceChildren();
+    ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach((day) => {
+      const label = document.createElement("span");
+      label.className = "calendar-weekday";
+      label.textContent = day;
+      grid.append(label);
+    });
+    const offset = new Date(month.getFullYear(),month.getMonth(),1).getDay();
+    const count = new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+    for (let i=0;i<offset;i++) {
+      const blank = document.createElement("span");
+      blank.className = "calendar-day is-muted";
+      blank.setAttribute("aria-hidden","true");
+      grid.append(blank);
+    }
+    for (let day=1;day<=count;day++) {
+      const date = new Date(month.getFullYear(),month.getMonth(),day);
+      const key = keyFor(date);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "calendar-day";
+      button.textContent = String(day);
+      if (key === keyFor(today)) button.classList.add("is-today");
+      if (eventMap.has(key)) button.classList.add("has-event");
+      if (key === selected) button.classList.add("is-selected");
+      button.setAttribute("aria-label",key + (eventMap.has(key) ? "，有演出" : ""));
+      button.addEventListener("click",() => { selected=key; draw(); showSelected(); });
+      grid.append(button);
+    }
+  };
+  root.querySelectorAll("[data-calendar-step]").forEach((button) => button.addEventListener("click",() => {
+    month = new Date(month.getFullYear(),month.getMonth()+Number(button.dataset.calendarStep),1);
+    draw();
+  }));
+  document.querySelector("#calendar-today")?.addEventListener("click",() => {
+    month = new Date(today.getFullYear(),today.getMonth(),1);
+    selected = keyFor(today);
+    draw();
+    showSelected();
+  });
+  draw();
+  showSelected();
+}
+
 function renderEvents(events) {
   if (!eventRoot) return;
-  const ordered = [...events].sort((a, b) => b.event_date.localeCompare(a.event_date));
+  const ordered = [...events].sort((a, b) => a.event_date.localeCompare(b.event_date)).slice(-3);
   if (!ordered.length) { eventRoot.textContent = "目前尚無已發布的活動。"; return; }
   eventRoot.innerHTML = ordered.map((event) => {
     const date = formatDate(event.event_date);
@@ -62,6 +158,7 @@ try {
   const content = await loadPublicContent({ apiUrl, fallbackUrl: "./data/content-fallback.v2.json", credentials: "include" });
   renderMembers(content.artists);
   renderEvents(content.events);
+  renderCalendar(content.events);
   renderPartners(content.partners);
   renderCmsPages({ pages: content.pages, events: content.events, document });
 } catch {
