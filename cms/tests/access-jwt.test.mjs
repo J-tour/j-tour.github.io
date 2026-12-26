@@ -4,7 +4,6 @@ import { webcrypto } from "node:crypto";
 import worker from "../src/index.mjs";
 
 const originalFetch = globalThis.fetch;
-const originalCrypto = globalThis.crypto;
 
 function base64url(bytes) {
   return Buffer.from(bytes).toString("base64url");
@@ -48,7 +47,6 @@ async function makeKeyPair() {
 }
 
 test("Worker resolves identity from a verified Access JWT when ctx.access is unavailable", async () => {
-  globalThis.crypto = webcrypto;
   const pair = await makeKeyPair();
   const now = Math.floor(Date.now() / 1000);
   const token = await signedToken(pair.privateKey, pair.jwk, {
@@ -72,8 +70,6 @@ test("Worker resolves identity from a verified Access JWT when ctx.access is una
     assert.deepEqual(await response.json(), { id: 1, email: "admin@example.test", role: "super_admin" });
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalCrypto === undefined) delete globalThis.crypto;
-    else globalThis.crypto = originalCrypto;
   }
 });
 
