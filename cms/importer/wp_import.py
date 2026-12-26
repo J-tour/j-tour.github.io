@@ -120,6 +120,7 @@ class ElementorStructureParser(HTMLParser):
         self.blocks = []
         self.current_tag = None
         self.current_parts = []
+        self.skip_depth = 0
 
     def _flush(self):
         if not self.current_tag:
@@ -137,6 +138,11 @@ class ElementorStructureParser(HTMLParser):
         self.current_tag, self.current_parts = None, []
 
     def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style", "iframe", "object", "svg"}:
+            self.skip_depth += 1
+            return
+        if self.skip_depth:
+            return
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote"}:
             self._flush()
             self.current_tag, self.current_parts = tag, []
@@ -144,11 +150,14 @@ class ElementorStructureParser(HTMLParser):
             self.current_parts.append(" ")
 
     def handle_endtag(self, tag):
-        if tag == self.current_tag:
+        if tag in {"script", "style", "iframe", "object", "svg"} and self.skip_depth:
+            self.skip_depth -= 1
+            return
+        if not self.skip_depth and tag == self.current_tag:
             self._flush()
 
     def handle_data(self, data):
-        if self.current_tag:
+        if self.current_tag and not self.skip_depth:
             self.current_parts.append(data)
 
 
