@@ -39,9 +39,9 @@ test("Super Admin can inspect roles, self-protection and user audit without chan
   await expect(page.locator("#users-nav")).toBeVisible();
   await page.locator("#users-nav").click();
   await expect(page.locator("#heading")).toHaveText("使用者管理");
-  for (const label of ["最高管理員", "內容管理員", "編輯者", "審核者", "藝人", "合作夥伴"]) {
-    await expect(page.locator(".user-create-form select option")).toContainText(label);
-  }
+  await expect(page.locator(".user-create-form select option")).toHaveText([
+    "內容管理員", "編輯者", "審核者", "藝人", "合作夥伴",
+  ]);
   const selfRow = page.locator(".user-row").filter({ hasText: "admin@example.test" });
   await expect(selfRow.locator("select")).toBeDisabled();
   await expect(selfRow.locator('input[type="checkbox"]')).toBeDisabled();
