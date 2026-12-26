@@ -9,6 +9,7 @@ function dbFor(role = "editor") {
     prepare(sql) {
       statements.push(sql);
       return {
+        bind() { return this; },
         async first() {
           if (sql.includes("FROM cms_users")) return { id: 12, email: "preview@example.test", role, active: 1 };
           return null;
