@@ -1,4 +1,4 @@
-import { loadPublicContent } from "./content.js";
+import { buildPartnerMarkup, loadPublicContent } from "./content.js";
 import { renderCmsPages } from "./page-renderer.js";
 
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -18,6 +18,7 @@ const formatDate = (value) => {
 const apiUrl = document.querySelector('meta[name="j-tour-cms-api"]')?.content.trim() || "";
 const memberRoot = document.querySelector(".member-grid");
 const eventRoot = document.querySelector(".events-grid");
+const partnerRoot = document.querySelector(".partner-grid");
 
 function renderMembers(artists) {
   if (!memberRoot) return;
@@ -33,6 +34,15 @@ function renderMembers(artists) {
       escapeHtml(artist.name) + '</h3><p>' + escapeHtml(artist.bio) + '</p><p class="en">' +
       escapeHtml(artist.bio_en) + '</p><div class="missing-note">原始肖像附件待補</div></article>';
   }).join("");
+}
+
+function renderPartners(partners) {
+  if (!partnerRoot) return;
+  if (!partners.length) {
+    partnerRoot.textContent = "目前尚無已發布的合作夥伴資料。";
+    return;
+  }
+  partnerRoot.innerHTML = buildPartnerMarkup(partners);
 }
 
 function renderEvents(events) {
