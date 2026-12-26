@@ -61,6 +61,29 @@ class WordPressSourceParityTests(unittest.TestCase):
         )
         self.assertTrue(all(r["status"] == "draft" for group in records.values() for r in group))
 
+        # The preview snapshot was exported read-only from D1. Compare every mapped
+        # field and preserve only explicitly documented target-side enrichments.
+        snapshot = fixture["preview_snapshot"]
+        enrichments = fixture["allowed_target_enrichments"]
+        self.assertEqual(set(snapshot), set(records))
+        for collection, source_rows in records.items():
+            target_rows = snapshot[collection]
+            self.assertEqual(len(target_rows), len(source_rows))
+            for source_row, target_row in zip(source_rows, target_rows):
+                expected_target = dict(source_row)
+                for enrichment in enrichments:
+                    if enrichment["collection"] == collection and enrichment["source_wp_id"] == source_row["source_wp_id"]:
+                        self.assertEqual(source_row.get(enrichment["field"]), enrichment["source_value"])
+                        expected_target[enrichment["field"]] = enrichment["value"]
+                self.assertEqual(target_row, expected_target)
+        self.assertEqual(
+            enrichments,
+            [{"collection": "artists", "source_wp_id": 11, "field": "name_en",
+              "value": "Haw", "source_value": "",
+              "note": "Preview-only enrichment absent from the supplied WordPress SQL; preserve, do not overwrite."}],
+        )
+
+
 
 if __name__ == "__main__":
     unittest.main()
