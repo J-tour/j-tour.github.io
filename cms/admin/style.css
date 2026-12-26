@@ -70,3 +70,5 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .page-block textarea { min-height: 84px; }
 .page-editor h3 { margin: 12px 0 0; }
 #pages-nav[hidden] { display: none; }
+
+#users-nav[hidden], #admin-menu-label[hidden] { display: none !important; }
