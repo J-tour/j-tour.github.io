@@ -74,7 +74,6 @@ test("Worker resolves identity from a verified Access JWT when ctx.access is una
 });
 
 test("Worker rejects an Access JWT with the wrong audience", async () => {
-  globalThis.crypto = webcrypto;
   const pair = await makeKeyPair();
   const now = Math.floor(Date.now() / 1000);
   const token = await signedToken(pair.privateKey, pair.jwk, {
@@ -93,7 +92,5 @@ test("Worker rejects an Access JWT with the wrong audience", async () => {
     assert.equal(response.status, 401);
   } finally {
     globalThis.fetch = originalFetch;
-    if (originalCrypto === undefined) delete globalThis.crypto;
-    else globalThis.crypto = originalCrypto;
   }
 });
