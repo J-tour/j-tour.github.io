@@ -17,6 +17,8 @@
     }
   ],
   "vars": {
-    "ALLOWED_ORIGINS": "https://j-tour-cms-preview.tight-band-1bd9.workers.dev"
+    "ALLOWED_ORIGINS": "https://j-tour-cms-preview.tight-band-1bd9.workers.dev",
+    "ACCESS_TEAM_DOMAIN": "https://bongboloo.cloudflareaccess.com",
+    "ACCESS_AUD": "fe2a20906a9d3c9d428d87ed7a320124c90520976583a0cf25bb05244bd3d9c0"
   }
 }
