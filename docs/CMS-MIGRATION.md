@@ -104,3 +104,15 @@ Migration `0006_pages_and_typed_blocks.sql` creates fixed-key page records and t
 ## Page authoring and workflow
 
 Migration `0006_pages_and_typed_blocks.sql` seeds four fixed page keys and adds a revision counter for optimistic concurrency. Migration `0007_page_audit.sql` adds page-specific audit records. The admin page editor supports typed section headings, plain-text blocks, and the allowlisted dynamic blocks; content remains draft until submitted, reviewed and explicitly published. No Elementor raw JSON or media files are imported.
+
+
+## Preview source reconciliation (2026-12-26)
+
+- Source archive fingerprint: `local-20261209-131847.sql.gz`, SHA-256 `d38debcd19ffac391e0d3d3b41ee9e3e91dbaf1947841db19e19c129c8f9f8a1`.
+- Extracted a sanitized, allowlisted fixture containing only the 11 published J-TOUR collection records and mapped metadata. The fixture excludes WordPress users, comments, options, secrets, raw Elementor JSON and media metadata.
+- Read-only comparison against the isolated `j-tour-cms-preview` D1 confirms all 11 source IDs are present: 6 artists, 4 events and 1 partner. Mapped slugs, names/titles, bilingual bios/descriptions, event dates/times/locations/map URLs, partner URL and `sort_order` match the source-normalizer output. All 11 remain `draft`; no publishing occurred.
+- One target-only enrichment was found: artist source ID 11 (`昊昊`) has `name_en = "Haw"` in preview D1. The supplied SQL has no `jt_name_en` metadata for this record and the importer intentionally maps `name_en` to an empty value. This is recorded as a target-only enrichment, not treated as source data and not overwritten.
+- Added `cms/tests/fixtures/wp-source-collections.json` and `cms/tests/source_parity_test.py`. CI now checks source ID mapping, normalized slugs, bilingual fields, event fields, partner fields, sort order and draft state against the sanitized source snapshot. Raw SQL remains outside Git and CI does not connect to the live D1; the live comparison above was a separate read-only check.
+- The four imported pages still contain 68 typed blocks (home 13, about 16, events 6, booking 33), all draft. The block counts and source page IDs were checked; a full automated per-block text comparison is still pending and must not be reported as complete.
+- The CMS preview storefront is available under `/site/` on the Access-protected preview Worker and reads draft content from same-origin `/api/preview/content`. The public endpoint remains published-only. Partner cards now render from the API using escaped text and HTTPS-only links.
+- No production endpoint, DNS, route, database, media or paid service was changed.
