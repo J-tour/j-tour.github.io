@@ -73,3 +73,17 @@ Migrations `0006_pages_and_typed_blocks.sql` and `0007_page_audit.sql` seed the 
 ### Public website content client
 
 The public Busker section now consumes the version 2 read-only CMS contract through `public/content.js`. Configure the CMS endpoint in `public/index.html` using the `j-tour-cms-api` meta value only after the public CMS endpoint has been deployed and CORS is allowlisted for the exact production origin. Until then the meta value remains empty and the website uses `public/data/content-fallback.v2.json`, a last-known-good static snapshot. API failures or invalid responses also fall back to that snapshot. No CMS endpoint or DNS route has been configured in this PR.
+
+
+### Authenticated integration QA and link checks
+
+After opening the Cloudflare Access-protected CMS preview and signing in, visit `/qa/` (or use **連結與整合測試** in the admin top bar). The page runs read-only checks for:
+- the current Access identity and CMS role;
+- public content, authenticated preview content, collection and page APIs (role-restricted checks are reported as skipped when appropriate);
+- the CMS admin shell and all four storefront routes;
+- same-origin navigation destinations and local scripts, stylesheets and images;
+- HTTPS-only partner and event map links.
+
+The page never submits, edits, publishes, archives, provisions users, or changes workflow state. A skipped check is not a pass. External websites are validated for safe HTTPS URL format only; their availability and third-party authentication are not asserted.
+
+Run the automated browser suite from the repository root with `npm run test:e2e`. It includes admin-to-storefront navigation, storefront route/link resolution, and the authenticated QA report using mocked read-only API responses. The browser suite does not need production credentials and must not be pointed at production for write testing.
