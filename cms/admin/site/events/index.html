@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6e706f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="description" content="J-tour Busker 的演出日曆、即將演出與過去演出。">
+<meta name="j-tour-cms-api" content="/api/preview/content">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="J-tour Busker 接投">
+<meta property="og:title" content="活動行事曆｜J-tour Busker 接投">
+<meta property="og:description" content="J-tour Busker 的演出日曆、即將演出與過去演出。">
+<meta property="og:url" content="https://www.j-tour.org/events/">
+<meta property="og:image" content="https://www.j-tour.org/assets/site/og.jpg">
+<title>活動行事曆｜J-tour Busker 接投</title>
+<link rel="canonical" href="https://www.j-tour.org/events/">
+<link rel="icon" href="../assets/site/icon.png">
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../busker.css">
+<script src="../lang.js"></script>
+<script type="module" src="../busker.js"></script>
+</head>
+<body data-page="events">
+<a class="skip" href="#main">跳至主要內容</a>
+<header class="site-bar" id="site-bar">
+<div class="bar-left"><a class="brand" href="../" aria-label="J-tour 首頁">J-tour</a><div class="lang-switch" role="group" aria-label="語言 Language"><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false" lang="en">Eng</button></div></div>
+<button class="nav-toggle" id="menu" type="button" aria-expanded="false" aria-controls="navlinks" aria-label="選單 Menu"><span></span><span></span><span></span></button>
+<nav class="site-nav" id="navlinks" aria-label="主要導覽"><a href="../"><span class="zh">首頁</span><span class="en" lang="en">Home</span></a><a href="../about/"><span class="zh">關於我們</span><span class="en" lang="en">About</span></a><a href="../events/" aria-current="page"><span class="zh">活動行事曆</span><span class="en" lang="en">Calendar</span></a><a href="../booking/"><span class="zh">邀演合作</span><span class="en" lang="en">Book us</span></a><a class="nav-ig" href="https://www.instagram.com/j_tour0316/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a></nav>
+</header>
+<main id="main">
+<section class="page-banner is-stage"><h1 class="page-banner-title"><span class="section-title-en" lang="en">Calendar</span><span class="section-title-zh">活動行事曆</span></h1></section>
+<section class="section"><header class="section-head reveal"><h2><span class="section-title-en" lang="en">Calendar</span><span class="section-title-zh">演出日曆</span></h2></header><div class="wrap"><div class="cal-layout reveal" id="calendar">
+<div class="cal"><div class="cal-head"><button type="button" class="cal-nav" data-step="-1" aria-label="上一個月 Previous month">‹</button><span class="cal-title" aria-live="polite"></span><button type="button" class="cal-nav" data-step="1" aria-label="下一個月 Next month">›</button></div><div class="cal-grid"></div><p class="cal-legend"><i></i><span class="zh">有演出的日子</span><span class="en" lang="en">Show day</span></p></div>
+<div class="cal-side"><h3 class="cal-list-title"></h3><ul class="cal-list" aria-live="polite"></ul><button type="button" class="cal-reset"><span class="zh">回到今天</span><span class="en" lang="en">Back to today</span></button></div>
+</div><p class="more-link"><a class="btn-outline" href="https://www.instagram.com/j_tour0316/" target="_blank" rel="noopener noreferrer"><span class="zh">追蹤 @j_tour0316</span><span class="en" lang="en">Follow @j_tour0316</span></a></p></div></section>
+<section class="section" data-hide-empty hidden><header class="section-head reveal"><h2><span class="section-title-en" lang="en">Upcoming</span><span class="section-title-zh">即將演出</span></h2></header><div class="wrap"><div class="event-grid" data-events="upcoming"></div></div></section>
+<section class="section"><header class="section-head is-right reveal"><h2><span class="section-title-en" lang="en">Past shows</span><span class="section-title-zh">過去演出</span></h2></header><div class="wrap"><div class="event-grid" data-events="past"></div><p class="swipe-hint"><span class="zh">← 左右滑動看更多活動 →</span><span class="en" lang="en">← Swipe to see more shows →</span></p></div></section>
+<section class="contact-hero" id="contact"><div class="contact-hero-inner reveal"><p class="contact-hero-en" lang="en">Let's vibe on streets</p><h2 class="contact-hero-title"><span class="zh">一起接投</span><span class="en" lang="en">Play with us</span></h2><p class="contact-hero-lead"><span class="zh">讓街頭的溫度，走進你的活動。</span><span class="en" lang="en">Bring the warmth of the street to your event.</span></p><p class="contact-hero-sub"><span class="zh">活動・市集・婚禮・品牌合作</span><span class="en" lang="en">Events · Markets · Weddings · Brands</span></p><div class="contact-hero-actions"><a class="btn-solid" href="../booking/"><span class="zh">邀請我們演出</span><span class="en" lang="en">Book J-tour</span></a><a class="btn-outline" href="https://ig.me/m/j_tour0316" target="_blank" rel="noopener noreferrer"><span class="zh">IG 私訊</span><span class="en" lang="en">DM on Instagram</span></a></div></div></section>
+</main>
+<footer class="site-footer">
+<div class="footer-main">
+<div class="footer-brand"><a class="footer-logo" href="../" aria-label="J-tour 首頁"><img src="../assets/site/logo-mark.png" width="64" height="64" alt=""></a><p class="footer-name">J-tour Busker <span>接投</span></p><p class="footer-slogan" lang="en">Music on the go</p><p class="footer-desc"><span class="zh">透過音樂把溫暖傳遞給每個擦身而過的你。</span><span class="en" lang="en">Passing warmth through music to everyone we cross paths with.</span></p></div>
+<nav class="footer-nav" aria-label="頁尾導覽"><h2 class="footer-title"><span class="zh">網站導覽</span><span class="en" lang="en">Explore</span></h2><div class="footer-links"><a href="../"><span class="zh">首頁</span><span class="en" lang="en">Home</span></a><a href="../about/"><span class="zh">關於我們</span><span class="en" lang="en">About</span></a><a href="../events/" aria-current="page"><span class="zh">活動行事曆</span><span class="en" lang="en">Calendar</span></a><a href="../booking/"><span class="zh">邀演合作</span><span class="en" lang="en">Book us</span></a></div></nav>
+<div class="footer-contact"><h2 class="footer-title"><span class="zh">聯絡我們</span><span class="en" lang="en">Contact</span></h2><div class="footer-links"><a href="https://ig.me/m/j_tour0316" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span class="zh">IG 私訊 @j_tour0316</span><span class="en" lang="en">DM @j_tour0316</span></a><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" fill="currentColor"/></svg><span class="zh">台北・桃園・新竹街頭</span><span class="en" lang="en">Streets of Taipei, Taoyuan &amp; Hsinchu</span></span></div></div>
+<div class="footer-cta"><h2 class="footer-title"><span class="zh">一起接投</span><span class="en" lang="en">Book us</span></h2><p><span class="zh">活動、市集、婚禮與品牌合作，歡迎邀請我們演出。</span><span class="en" lang="en">Events, markets, weddings and brand collaborations: we would love to play for you.</span></p><a class="footer-btn" href="../booking/"><span class="zh">邀演合作 →</span><span class="en" lang="en">Book us →</span></a><a class="footer-social" href="https://www.instagram.com/j_tour0316/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a></div>
+</div>
+<div class="footer-bottom"><p>© <span id="year">2026</span> J-tour Busker 接投. All rights reserved.</p><a href="#"><span class="zh">回到頂端 ↑</span><span class="en" lang="en">Back to top ↑</span></a></div>
+</footer>
+</body>
+</html>
