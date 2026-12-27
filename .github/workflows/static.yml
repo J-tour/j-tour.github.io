@@ -35,6 +35,7 @@ jobs:
           node --check cms/src/index.mjs
           node --check cms/src/authorization.mjs
           node --check cms/admin/app.js
+          node --check cms/admin/qa/qa.js
           node --test cms/tests/*.test.mjs
           python3 -m unittest cms.tests.migrations_test
           python3 -m unittest cms.tests.wp_import_test
