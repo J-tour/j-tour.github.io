@@ -121,3 +121,10 @@ Where you can apply liscences and street  performance approvements from North to
 ### Busking law
 - [噪音管制法](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0030001)
   - [噪音管制標準](https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=O0030006&kw=%e5%99%aa%e9%9f%b3%e7%ae%a1%e5%88%b6)
+
+## 官網前台維護
+
+- 頁面：`public/index.html`、`public/about/`、`public/events/`、`public/booking/`；共用 `busker.css`、`busker.js`。頁首與頁尾寫在每個頁面裡，修改時四頁要一起改（測試會檢查是否一致）。
+- 成員、活動與合作夥伴資料：`public/data/content-fallback.v2.json`。新活動的海報放在 `public/assets/site/`，並在 `busker.js` 的 `posters` 以演出日期對應。
+- 修改 `public/` 後執行 `npm run sync:cms-preview`，同步 CMS 預覽站。
+- 新增較多中文字後執行 `pip install fonttools brotli && python3 scripts/build-fonts.py`，重新產生精簡字型；沒執行也會正常顯示，只是訪客需要下載完整字型。

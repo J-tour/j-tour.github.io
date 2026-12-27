@@ -61,7 +61,7 @@ export function renderCmsPages({ pages, events = [], document, today = taipeiTod
   if (bookingRoot && plan.bookingBlocks.length) {
     const mount = document.createElement("div"); mount.className = "cms-booking-content"; const fragment = document.createDocumentFragment();
     for (const block of plan.bookingBlocks) appendTextBlock(document, fragment, block);
-    if (plan.bookingContact) { const contact = document.createElement("p"); contact.className = "cms-contact-pending"; contact.textContent = "邀演聯絡方式待管理團隊確認後公布。"; fragment.append(contact); }
+    if (plan.bookingContact) { const contact = document.createElement("p"); contact.className = "cms-contact"; contact.textContent = "邀演請私訊 Instagram @j_tour0316。"; fragment.append(contact); }
     mount.append(fragment); const existing = bookingRoot.querySelector(".cms-booking-content"); if (existing) existing.replaceWith(mount); else bookingRoot.append(mount);
     if (bookingFallback) bookingFallback.hidden = true;
   }
