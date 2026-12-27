@@ -41,7 +41,8 @@ export default {
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
     if (!env.ASSETS) return json({ error: "assets_not_configured" }, 503);
     const response = await env.ASSETS.fetch(request);
-    if (url.pathname !== "/" || !response.ok) return response;
+    const isPage = response.headers.get("content-type")?.includes("text/html");
+    if (!isPage || !response.ok) return response;
     return new HTMLRewriter()
       .on('meta[name="j-tour-cms-api"]', {
         element(element) {

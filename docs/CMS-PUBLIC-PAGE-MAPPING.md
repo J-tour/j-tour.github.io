@@ -2,6 +2,14 @@
 
 > 狀態：第一版對照規格；只適用於公開 API v2 的已發布頁面。草稿、退回及待審核頁面不會進入公開 Renderer。
 
+> **更新（多頁版）**：前台現在有四個路由：`/`、`/about/`、`/events/`、`/booking/`，每個 CMS 頁面只填入自己的路由（`busker.js` 的 `applyCmsPage`）。
+> - `home` 第一段文字填入首頁標語（`.tagline`），不再填入 `.hero .lead`。
+> - `about` 發布後取代 `/about/` 的 `.about-copy`，並隱藏 `.cms-replaced` 區塊以免內容重複。
+> - `events` 的日曆、即將演出與過去演出由活動資料直接產生，不使用頁面 blocks。
+> - `booking` 發布後取代 `/booking/` 的 `.booking-fallback`；IG 聯絡區塊固定顯示。
+>
+> 下方為單頁版的原始規格，與上述不同處以本段為準。
+
 ## 原則
 
 1. J-TOUR 現行網站是單頁式首頁，不是四個獨立路由。CMS 的 `home/about/events/booking` 是內容來源分組，不代表建立四個 URL。

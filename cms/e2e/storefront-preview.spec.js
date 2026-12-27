@@ -81,7 +81,45 @@ test("CMS storefront preview renders API artists, events, partners and typed pag
   await expect(page.locator(".partner")).toContainText("Preview Partner");
   await expect(page.locator(".partner-caption")).toContainText("合作夥伴資料來自 CMS");
   await expect(page.locator("a.partner")).toHaveAttribute("href", "https://partner.example.test/");
+  await expect(page.locator(".tagline")).toContainText("首頁內容來自 CMS");
+
+  await page.goto("/site/about/");
   await expect(page.locator(".about-copy")).toContainText("頁面區塊來自 CMS");
+
+  await page.goto("/site/events/");
+  await expect(page.locator('[data-events="upcoming"]')).toContainText("Preview Event");
+
+  await page.goto("/site/booking/");
   await expect(page.locator(".booking .cms-booking-content")).toContainText("邀演內容來自 CMS");
   await expect(page.locator(".booking-fallback")).toBeHidden();
+});
+
+test("static snapshot renders every page with local media, both languages and a working calendar", async ({ page }) => {
+  const failures = [];
+  page.on("response", (response) => { if (response.status() >= 400 && !response.url().includes("/api/")) failures.push(response.url()); });
+  page.on("pageerror", (error) => failures.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["", "about/", "events/", "booking/"]) {
+    await page.goto("/site/" + path);
+    await expect(page.locator(".partner, .event").first()).toBeAttached();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+
+  await page.goto("/site/events/");
+  await expect(page.locator('[data-events="past"] .event')).toHaveCount(4);
+  await page.locator("#menu").click();
+  await expect(page.locator("#navlinks")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#navlinks")).toBeHidden();
+  while (!(await page.locator(".cal-title").textContent()).includes("2026 年 9 月")) await page.locator('.cal-nav[data-step="-1"]').click();
+  await page.locator('.cal-day[data-date="2026-09-18"]').click();
+  await expect(page.locator(".cal-item")).toContainText("新竹彩虹文化祭前導活動");
+
+  await page.locator('[data-lang="en"]').click();
+  await expect(page.locator(".cal-title")).toHaveText("September 2026");
+  await page.goto("/site/booking/");
+  await expect(page.locator(".dm-box h3")).toContainText("Book us via Instagram DM");
+  await expect(page.locator(".dm-box h3 .zh")).toBeHidden();
+  expect(failures).toEqual([]);
 });
