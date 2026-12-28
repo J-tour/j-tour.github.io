@@ -60,11 +60,11 @@ test("authenticated QA page reports API, page and link checks without performing
   });
   await page.goto("/qa/");
   await expect(page.locator("#qa-identity")).toContainText("super_admin");
-  await expect(page.locator("#qa-summary")).toContainText("沒有失敗", { timeout: 15000 });
+  await expect(page.locator("#qa-summary")).toContainText("全部檢查通過", { timeout: 15000 });
   await expect(page.locator("#fail-count")).toHaveText("0");
   expect(mutations).toEqual([]);
   await expect(page.locator("#api-results")).toContainText("公開前台資料 API");
   await expect(page.locator("#page-results")).toContainText("前台邀演頁");
   await page.locator("#run-tests").click();
-  await expect(page.locator("#qa-summary")).toContainText("沒有失敗", { timeout: 15000 });
+  await expect(page.locator("#qa-summary")).toContainText("全部檢查通過", { timeout: 15000 });
 });
