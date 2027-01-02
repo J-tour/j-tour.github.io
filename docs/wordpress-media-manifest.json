@@ -1,0 +1,337 @@
+{
+  "source": "local-20261209-131847.sql.gz + wp-content.zip",
+  "attachmentCount": 41,
+  "exactBasenameMatches": 29,
+  "unmatched": 12,
+  "withAltText": 9,
+  "records": [
+    {
+      "id": 4,
+      "title": "Dipsy",
+      "parentId": 0,
+      "filename": "m-dipsy.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 6,
+      "title": "家齊",
+      "parentId": 0,
+      "filename": "m-jiaqi.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 8,
+      "title": "Sean",
+      "parentId": 0,
+      "filename": "m-sean.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 10,
+      "title": "昊昊",
+      "parentId": 0,
+      "filename": "m-haohao.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 12,
+      "title": "Kian",
+      "parentId": 0,
+      "filename": "m-kian.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 14,
+      "title": "忻妍",
+      "parentId": 0,
+      "filename": "m-xinyan.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 16,
+      "title": "【愛的發聲練習 Ⅰ】",
+      "parentId": 0,
+      "filename": "poster-1.png",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 18,
+      "title": "【愛的發聲練習 Ⅱ】",
+      "parentId": 0,
+      "filename": "poster-2.png",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 20,
+      "title": "【愛的發聲練習 Ⅲ】",
+      "parentId": 0,
+      "filename": "poster-3.png",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 26,
+      "title": "風城部屋 Logo",
+      "parentId": 25,
+      "filename": "partner-gisneyland.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 27,
+      "title": "【愛的發聲練習 Ⅰ】 海報",
+      "parentId": 17,
+      "filename": "poster-1-trim.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 28,
+      "title": "【愛的發聲練習 Ⅱ】 海報",
+      "parentId": 19,
+      "filename": "poster-2-trim.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 29,
+      "title": "J-tour 網站圖示",
+      "parentId": 0,
+      "filename": "jtour-site-icon.png",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 44,
+      "title": "J-tour 演出照片 g-75",
+      "parentId": 0,
+      "filename": "g-75.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 45,
+      "title": "J-tour 演出照片 g-76",
+      "parentId": 0,
+      "filename": "g-76.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 46,
+      "title": "J-tour 演出照片 g-77",
+      "parentId": 0,
+      "filename": "g-77.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 47,
+      "title": "J-tour 演出照片 g-78",
+      "parentId": 0,
+      "filename": "g-78.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 48,
+      "title": "J-tour 演出照片 g-79",
+      "parentId": 0,
+      "filename": "g-79.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 49,
+      "title": "J-tour 演出照片 g-80",
+      "parentId": 0,
+      "filename": "g-80.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 50,
+      "title": "J-tour 演出照片 g-83",
+      "parentId": 0,
+      "filename": "g-83.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 51,
+      "title": "彩虹地景音樂會 海報",
+      "parentId": 21,
+      "filename": "20250906-彩虹地景音樂會.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 54,
+      "title": "新竹彩虹文化祭前導活動",
+      "parentId": 53,
+      "filename": "20260919-新竹彩虹文化祭「移起彎新竹」.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 55,
+      "title": "合照-2",
+      "parentId": 0,
+      "filename": "合照-2.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 56,
+      "title": "合照-3",
+      "parentId": 0,
+      "filename": "合照-3.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 57,
+      "title": "合照-4",
+      "parentId": 0,
+      "filename": "合照-4.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 58,
+      "title": "合照-5",
+      "parentId": 0,
+      "filename": "合照-5.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 59,
+      "title": "合照-6",
+      "parentId": 0,
+      "filename": "合照-6.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 60,
+      "title": "合照-7",
+      "parentId": 0,
+      "filename": "合照-7.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 61,
+      "title": "合照-8",
+      "parentId": 0,
+      "filename": "合照-8.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 62,
+      "title": "團練-1",
+      "parentId": 0,
+      "filename": "團練-1.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 63,
+      "title": "團練-2",
+      "parentId": 0,
+      "filename": "團練-2.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 64,
+      "title": "0DSCF5176",
+      "parentId": 0,
+      "filename": "0DSCF5176.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 67,
+      "title": "合照-1",
+      "parentId": 22,
+      "filename": "合照-1.jpg",
+      "present": false,
+      "hasAltText": false
+    },
+    {
+      "id": 70,
+      "title": "DSCF5238",
+      "parentId": 22,
+      "filename": "DSCF5238.jpg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 74,
+      "title": "J-tour 首頁大圖",
+      "parentId": 0,
+      "filename": "hero.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 75,
+      "title": "J-tour 現場演出",
+      "parentId": 0,
+      "filename": "about.jpg",
+      "present": true,
+      "hasAltText": true
+    },
+    {
+      "id": 76,
+      "title": "1E293FAE-C9B2-43DA-9874-0936DFE09807_1_105_c",
+      "parentId": 0,
+      "filename": "1E293FAE-C9B2-43DA-9874-0936DFE09807_1_105_c.jpeg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 77,
+      "title": "FB9983D4-EDC6-4CE1-A333-96F90806D853_1_105_c",
+      "parentId": 0,
+      "filename": "FB9983D4-EDC6-4CE1-A333-96F90806D853_1_105_c.jpeg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 78,
+      "title": "4674C149-2A9C-4D63-98E3-DA993318095E_1_105_c",
+      "parentId": 0,
+      "filename": "4674C149-2A9C-4D63-98E3-DA993318095E_1_105_c.jpeg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 79,
+      "title": "2E289A82-F037-48EF-A375-A6E02481B2A9_1_105_c",
+      "parentId": 0,
+      "filename": "2E289A82-F037-48EF-A375-A6E02481B2A9_1_105_c.jpeg",
+      "present": true,
+      "hasAltText": false
+    },
+    {
+      "id": 80,
+      "title": "7C91F5CB-E531-4A8B-9138-5FD723784847_1_105_c",
+      "parentId": 0,
+      "filename": "7C91F5CB-E531-4A8B-9138-5FD723784847_1_105_c.jpeg",
+      "present": true,
+      "hasAltText": false
+    }
+  ]
+}
