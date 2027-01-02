@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "../src/site-preview.mjs";
+import worker, { contentTypeForPath, resolvePublicAssetPath } from "../src/site-preview.mjs";
 
 function fakeDb() {
   const statements = [];
@@ -47,4 +47,32 @@ test("public preview worker exposes no CMS administration routes", async () => {
   const response = await worker.fetch(new Request("https://preview.example/api/admin/users"), { DB: fakeDb() });
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: "not_found" });
+});
+
+test("site preview resolves root and nested page routes to static HTML", () => {
+  assert.equal(resolvePublicAssetPath("/"), "/index.html");
+  assert.equal(resolvePublicAssetPath("/about/"), "/about/index.html");
+  assert.equal(resolvePublicAssetPath("/events"), "/events/index.html");
+  assert.equal(resolvePublicAssetPath("/booking/"), "/booking/index.html");
+});
+
+test("site preview preserves public asset paths and non-ASCII filenames", () => {
+  assert.equal(resolvePublicAssetPath("/assets/site/hero.jpg"), "/assets/site/hero.jpg");
+  assert.equal(resolvePublicAssetPath("/assets/site/fonts/GenWanMin2TW-R.woff2"), "/assets/site/fonts/GenWanMin2TW-R.woff2");
+  assert.equal(resolvePublicAssetPath("/assets/site/演出海報.jpg"), "/assets/site/演出海報.jpg");
+});
+
+test("site preview rejects traversal, hidden paths and malformed encodings", () => {
+  assert.equal(resolvePublicAssetPath("/../cms/src/index.mjs"), null);
+  assert.equal(resolvePublicAssetPath("/%2e%2e/cms/src/index.mjs"), null);
+  assert.equal(resolvePublicAssetPath("/.git/config"), null);
+  assert.equal(resolvePublicAssetPath("/assets/%E0%A4%A"), null);
+});
+
+test("site preview assigns browser-safe MIME types to static assets", () => {
+  assert.equal(contentTypeForPath("/index.html"), "text/html; charset=utf-8");
+  assert.equal(contentTypeForPath("/busker.css"), "text/css; charset=utf-8");
+  assert.equal(contentTypeForPath("/busker.js"), "text/javascript; charset=utf-8");
+  assert.equal(contentTypeForPath("/assets/site/hero.jpg"), "image/jpeg");
+  assert.equal(contentTypeForPath("/assets/site/fonts/GenWanMin2TW-R.woff2"), "font/woff2");
 });
