@@ -29,7 +29,7 @@ test("editor record edit round-trips through PATCH and a fresh collection read",
   await expect(record).toContainText("舊簡介");
   await record.getByRole("button", { name: "編輯" }).click();
   await page.locator('textarea[name="bio"]').fill("更新後簡介");
-  await record.getByRole("button", { name: "儲存變更" }).click();
+  await page.locator(".edit-form").getByRole("button", { name: "儲存變更" }).click();
 
   await expect(page.locator(".record").filter({ hasText: "測試藝人" })).toContainText("更新後簡介");
   expect(calls.some((call) => call.method === "PATCH" && call.path === "/api/artists/41" && call.body.bio === "更新後簡介")).toBe(true);
