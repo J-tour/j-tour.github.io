@@ -43,3 +43,21 @@ The Preview Worker does not execute WordPress PHP or plugins. It serves static H
 - Confirm Events and Booking pages on the live Cloudflare Preview after rate limits clear.
 - Complete visual comparison against the original WordPress theme source files.
 - Keep PR #70 Draft/unmerged and do not change production DNS, routes, database, or deployment without explicit approval.
+
+## Latest live Preview checks (2027-01-03)
+
+Cloudflare Browser Rendering returned HTTP 200 for:
+- `/about/` — About page
+- `/events/` — Events page
+- `/booking/` — Booking page
+- `/api/public/content` — public content endpoint
+
+The public API reads only published rows. A read-only Cloudflare D1 query confirmed the imported Preview records remain drafts: 6 artists, 4 events, 1 partner; page blocks remain home 13, about 16, events 6, booking 33. D1 reported `rows_written = 0` and `changed_db = false` for this verification.
+
+The authenticated browser E2E suite now includes two mocked-API round-trip scenarios:
+- Editor changes an artist draft, the UI sends PATCH, then a fresh collection GET returns the saved value.
+- Editor changes a typed page block and title, the UI sends PATCH, then a fresh page GET returns the saved block and title.
+
+These tests verify the browser/editor integration and data round-trip contract against a deterministic API mock. They do not replace a live Access-authenticated edit against Preview D1. A real account-member session is still required for that final check.
+
+GitHub Actions run #315 passed on head `1f230a57a3379c533330065582e928536ce947cd`: 129 Node tests, 62 CMS tests, 15 Playwright tests, 3 SQLite migration tests and 15 WordPress importer tests passed; static build/artifact step passed.
