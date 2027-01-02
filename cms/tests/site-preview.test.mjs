@@ -54,6 +54,8 @@ test("site preview resolves root and nested page routes to static HTML", () => {
   assert.equal(resolvePublicAssetPath("/about/"), "/about/index.html");
   assert.equal(resolvePublicAssetPath("/events"), "/events/index.html");
   assert.equal(resolvePublicAssetPath("/booking/"), "/booking/index.html");
+  assert.equal(resolvePublicAssetPath("/qa/"), "/qa/index.html");
+  assert.equal(resolvePublicAssetPath("/site/about/"), "/site/about/index.html");
 });
 
 test("site preview preserves public asset paths and non-ASCII filenames", () => {
