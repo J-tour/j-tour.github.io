@@ -1,4 +1,40 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8" };
+const RAW_PUBLIC_BASE = "https://raw.githubusercontent.com/J-tour/j-tour.github.io/cms/zero-cost-worker-admin-prototype/public/";
+const MIME_TYPES = new Map([
+  [".html", "text/html; charset=utf-8"],
+  [".css", "text/css; charset=utf-8"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".mjs", "text/javascript; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".png", "image/png"],
+  [".webp", "image/webp"],
+  [".svg", "image/svg+xml"],
+  [".woff2", "font/woff2"],
+  [".ico", "image/x-icon"],
+]);
+
+export function resolvePublicAssetPath(pathname) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  if (!decoded.startsWith("/") || decoded.includes("\\") || decoded.includes("\0")) return null;
+  const segments = decoded.split("/");
+  if (segments.some((segment) => segment === "." || segment === ".." || segment.startsWith("."))) return null;
+  if (decoded === "/") return "/index.html";
+  if (["/about", "/events", "/booking"].includes(decoded)) return decoded + "/index.html";
+  if (decoded.endsWith("/")) return decoded + "index.html";
+  return decoded;
+}
+
+export function contentTypeForPath(pathname) {
+  const match = /\.[a-z0-9]+$/i.exec(pathname);
+  return MIME_TYPES.get(match?.[0].toLowerCase()) || "application/octet-stream";
+}
 
 async function publicContent(db) {
   const [artists, events, partners, pages, blocks] = await Promise.all([
@@ -30,19 +66,33 @@ function json(data, status = 200) {
   });
 }
 
-export default {
-  async fetch(request, env) {
-    const url = new URL(request.url);
-    if (url.pathname === "/api/public/content") {
-      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
-      if (!env.DB) return json({ error: "database_not_configured" }, 503);
-      return json(await publicContent(env.DB));
+async function fetchPublicAsset(request, env, ctx) {
+  const pathname = resolvePublicAssetPath(new URL(request.url).pathname);
+  if (!pathname) return new Response("Bad Request", { status: 400 });
+  const assetUrl = new URL(pathname.slice(1).split("/").map(encodeURIComponent).join("/"), RAW_PUBLIC_BASE);
+  const cacheKey = new Request(new URL(pathname, "https://preview-cache.invalid").href, { method: "GET" });
+  let upstream = await caches.default.match(cacheKey);
+  if (!upstream) {
+    try {
+      upstream = await fetch(assetUrl, { method: "GET", redirect: "follow" });
+    } catch {
+      upstream = null;
     }
-    if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
-    if (!env.ASSETS) return json({ error: "assets_not_configured" }, 503);
-    const response = await env.ASSETS.fetch(request);
-    const isPage = response.headers.get("content-type")?.includes("text/html");
-    if (!isPage || !response.ok) return response;
+    if ((!upstream || !upstream.ok) && env.ASSETS) {
+      try { upstream = await env.ASSETS.fetch(new Request(request.url, { method: "GET" })); } catch { upstream = null; }
+    }
+    if (!upstream || !upstream.ok) return new Response("Not Found", { status: 404 });
+    const headers = new Headers(upstream.headers);
+    headers.set("content-type", contentTypeForPath(pathname));
+    headers.set("cache-control", pathname.endsWith(".html") ? "public, max-age=30" : "public, max-age=300");
+    headers.set("x-content-source", "github-preview-branch");
+    const cached = new Response(upstream.body, { status: 200, headers });
+    ctx.waitUntil(caches.default.put(cacheKey, cached.clone()));
+    upstream = cached;
+  }
+  if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: upstream.headers });
+  const response = new Response(upstream.body, { status: upstream.status, headers: upstream.headers });
+  if (contentTypeForPath(pathname).startsWith("text/html")) {
     return new HTMLRewriter()
       .on('meta[name="j-tour-cms-api"]', {
         element(element) {
@@ -50,5 +100,20 @@ export default {
         },
       })
       .transform(response);
+  }
+  return response;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/public/content") {
+      if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+      if (!env.DB) return json({ error: "database_not_configured" }, 503);
+      return json(await publicContent(env.DB));
+    }
+    if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404);
+    if (!["GET", "HEAD"].includes(request.method)) return new Response("Method Not Allowed", { status: 405 });
+    return fetchPublicAsset(request, env, ctx);
   },
 };
