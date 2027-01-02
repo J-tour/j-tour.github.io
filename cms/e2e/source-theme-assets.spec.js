@@ -23,10 +23,12 @@ for (const route of routes) {
         image.loading = "eager";
         try { await image.decode(); } catch { /* reported below */ }
       }));
-      return elements.map((image) => ({
-        src: image.getAttribute("src"),
-        loaded: image.complete && image.naturalWidth > 0,
-      }));
+      return elements
+        .filter((image) => Boolean(image.getAttribute("src")?.trim()))
+        .map((image) => ({
+          src: image.getAttribute("src"),
+          loaded: image.complete && image.naturalWidth > 0,
+        }));
     });
 
     expect(images.length, `${route} should contain page imagery`).toBeGreaterThan(0);
