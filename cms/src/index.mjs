@@ -1,4 +1,5 @@
 import { verifyAccessJwt } from "./access-jwt.mjs";
+import { contentTypeForPath, resolvePublicAssetPath } from "./site-preview.mjs";
 import {
   allowedUpdateFields,
   canReadRecord,
@@ -18,15 +19,39 @@ function json(data, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(data), { status, headers: { ...JSON_HEADERS, "cache-control": "no-store", "x-content-type-options": "nosniff", ...extraHeaders } });
 }
 
-async function serveAdminAssets(request, env) {
-  const response = await env.ASSETS.fetch(request);
+const RAW_ADMIN_BASE = "https://raw.githubusercontent.com/J-tour/j-tour.github.io/cms/zero-cost-worker-admin-prototype/cms/admin/";
+
+async function serveAdminAssets(request, env, ctx) {
+  const pathname = new URL(request.url).pathname;
+  const relativePath = resolvePublicAssetPath(pathname);
+  if (!relativePath) return new Response("Not Found", { status: 404 });
+  const cacheKey = new Request(new URL(pathname, request.url).href, { method: "GET" });
+  let response = await caches.default.match(cacheKey);
+  if (!response) {
+    const upstreamUrl = new URL(relativePath.slice(1).split("/").map(encodeURIComponent).join("/"), RAW_ADMIN_BASE);
+    try {
+      response = await fetch(upstreamUrl, { method: "GET", redirect: "follow" });
+    } catch {
+      response = null;
+    }
+    if ((!response || !response.ok) && env.ASSETS) {
+      try { response = await env.ASSETS.fetch(new Request(request.url, { method: "GET" })); } catch { response = null; }
+    }
+    if (!response || !response.ok) return response || new Response("Not Found", { status: 404 });
+    const assetHeaders = new Headers(response.headers);
+    assetHeaders.set("content-type", contentTypeForPath(relativePath));
+    assetHeaders.set("cache-control", relativePath.endsWith(".html") ? "private, max-age=30" : "private, max-age=300");
+    assetHeaders.set("x-content-source", "github-preview-branch");
+    response = new Response(response.body, { status: 200, headers: assetHeaders });
+    ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+  }
   const headers = new Headers(response.headers);
   headers.set("content-security-policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
   headers.set("referrer-policy", "same-origin");
   headers.set("x-frame-options", "DENY");
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=()");
   headers.set("x-content-type-options", "nosniff");
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  return new Response(request.method === "HEAD" ? null : response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
 function safeOrigin(request, env, publicReadOnly = false) {
@@ -442,7 +467,7 @@ export default {
       return transitionRecord(request, env.DB, user, match[1], match[2]);
     }
     if (url.pathname.startsWith("/api/")) return json({ error: "not_found" }, 404, headers);
-    if (env.ASSETS) return serveAdminAssets(request, env);
+    if (["GET", "HEAD"].includes(request.method)) return serveAdminAssets(request, env, ctx);
     return json({ error: "not_found" }, 404, headers);
   },
 };
