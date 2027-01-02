@@ -46,7 +46,7 @@ async function serveAdminAssets(request, env, ctx) {
     if (!response || !response.ok) return response || new Response("Not Found", { status: 404 });
     const assetHeaders = new Headers(response.headers);
     assetHeaders.set("content-type", contentTypeForPath(relativePath));
-    assetHeaders.set("cache-control", relativePath.endsWith(".html") ? "private, max-age=30" : "private, max-age=300");
+    assetHeaders.set("cache-control", relativePath.endsWith(".html") ? "public, max-age=30" : "public, max-age=300");
     assetHeaders.set("x-content-source", "github-preview-branch");
     response = new Response(response.body, { status: 200, headers: assetHeaders });
     if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, response.clone()));
