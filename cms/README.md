@@ -87,3 +87,10 @@ After opening the Cloudflare Access-protected CMS preview and signing in, visit 
 The page never submits, edits, publishes, archives, provisions users, or changes workflow state. A skipped check is not a pass. External websites are validated for safe HTTPS URL format only; their availability and third-party authentication are not asserted.
 
 Run the automated browser suite from the repository root with `npm run test:e2e`. It includes admin-to-storefront navigation, storefront route/link resolution, and the authenticated QA report using mocked read-only API responses. The browser suite does not need production credentials and must not be pointed at production for write testing.
+
+
+## Original WordPress source reconstruction
+
+- Source theme and media audit: [`docs/WORDPRESS-THEME-RECONSTRUCTION.md`](../docs/WORDPRESS-THEME-RECONSTRUCTION.md).
+- SQL attachment ID to archive filename inventory: [`docs/wordpress-media-manifest.json`](../docs/wordpress-media-manifest.json).
+- These are analysis artifacts only. They do not execute PHP/plugins, upload media, or publish content. The preview asset allowlist and browser validation remain separate acceptance gates.
