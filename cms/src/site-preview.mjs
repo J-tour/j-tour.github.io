@@ -71,7 +71,8 @@ async function fetchPublicAsset(request, env, ctx) {
   if (!pathname) return new Response("Bad Request", { status: 400 });
   const assetUrl = new URL(pathname.slice(1).split("/").map(encodeURIComponent).join("/"), RAW_PUBLIC_BASE);
   const cacheKey = new Request(new URL(pathname, request.url).href, { method: "GET" });
-  let upstream = await caches.default.match(cacheKey);
+  const cache = globalThis.caches?.default;
+  let upstream = cache ? await cache.match(cacheKey) : null;
   if (!upstream) {
     try {
       upstream = await fetch(assetUrl, { method: "GET", redirect: "follow" });
@@ -87,7 +88,7 @@ async function fetchPublicAsset(request, env, ctx) {
     headers.set("cache-control", pathname.endsWith(".html") ? "public, max-age=30" : "public, max-age=300");
     headers.set("x-content-source", "github-preview-branch");
     const cached = new Response(upstream.body, { status: 200, headers });
-    ctx.waitUntil(caches.default.put(cacheKey, cached.clone()));
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, cached.clone()));
     upstream = cached;
   }
   if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: upstream.headers });
