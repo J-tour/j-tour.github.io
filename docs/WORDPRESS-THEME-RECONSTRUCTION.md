@@ -92,3 +92,40 @@ Only include the final allowlisted assets. Exclude WordPress plugin source, PHP 
 - [ ] Verify CMS edits persist in Preview and appear in the public preview only after the intended publish workflow.
 - [ ] Run GitHub CI and Playwright link/visual checks.
 - [ ] Keep production DNS, production D1, production Worker routes and production deployment untouched until explicit approval.
+
+
+## GitHub branch asset inventory update (2027-01-03)
+
+A fresh GitHub Contents API inventory of `public/assets/site/` found 32 image files already committed on this branch. The fonts directory contains:
+- `GenWanMin2TW-R-site.woff2` (259,700 bytes)
+- `GenWanMin2TW-R.woff2` (2,413,200 bytes)
+- `GenWanMin2TW-SB-site.woff2` (263,680 bytes)
+- `GenWanMin2TW-SB.woff2` (2,476,076 bytes)
+- `Marcellus.woff2` (14,220 bytes)
+- `LICENSE.txt` (220 bytes)
+
+The site uses `public/fonts.css`, `public/busker.css`, `public/busker.js` and `public/page-renderer.js`; these are the portable storefront implementation already in the repository. They are not a byte-for-byte copy of the original WordPress `assets/css/main.css` and `assets/js/main.js`; the original source files still need to be recovered from the source archive and compared before calling the visual port complete.
+
+The font license file in the repository identifies GenWanMin2 TW and Marcellus as SIL Open Font License 1.1.
+
+## Asset and media reconciliation status
+
+The original SQL attachment inventory remains 41 records, with 12 archive basename mismatches. A separate GitHub asset inventory now confirms that 32 optimized/reconstructed storefront images already exist in `public/assets/site/`; this does not automatically resolve the 12 attachment mismatches. Exact image identity must be verified by source attachment ID, Elementor media reference, image content/checksum or visual review. Filename similarity alone is insufficient.
+
+Potential crosswalks to review, not yet approved:
+- Attachment IDs 4, 6, 8, 10, 12 and 14 (six member portrait source names) have corresponding named `member-*.jpg` files used by the current storefront renderer.
+- Attachment ID 51 (Rainbow Landscape Concert poster) has a date/title-related candidate `poster-20250906.jpg`.
+- Attachment ID 54 (Hsinchu Rainbow Festival prelude poster) has a possible `poster-20260918.jpg` candidate, but the attachment filename/date says 2026-09-19; this mismatch must be resolved rather than silently accepted.
+- Attachment IDs 55–63 and 67 are group/rehearsal photos; `group*.jpg` and `gallery-*.jpg` are candidate pools only. Their individual identities and placement are not yet proven.
+
+The old WordPress media origin returned HTTP 403 when queried through Cloudflare Browser Rendering for a referenced attachment URL. Direct origin retrieval is therefore not currently a reliable recovery path. Do not report these files as recovered from the live origin.
+
+## Added automated browser checks
+
+`cms/e2e/source-theme-assets.spec.js` now checks all four Preview storefront routes for:
+- successful local CSS/JS/image/font responses;
+- successful decoding of page images;
+- GenWanMin and Marcellus font availability and actual WOFF2 requests;
+- mobile viewport horizontal overflow and expandable navigation.
+
+These tests run through the existing GitHub Actions Playwright validation job. They do not replace visual comparison against the original WordPress theme or authenticated CMS edit round-trip tests.
