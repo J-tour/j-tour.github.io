@@ -1,0 +1,1 @@
+ALTER TABLE cms_events ADD COLUMN event_time TEXT NOT NULL DEFAULT '';

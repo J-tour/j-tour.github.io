@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="same-origin">
+<title>J-TOUR 整合驗證</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="./qa.css">
+<script type="module" src="./qa.js"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="/">J-TOUR <span>整合驗證</span></a>
+<div class="topbar-links"><a class="preview-link" href="/">返回 CMS 後台</a><a class="preview-link" href="/site/" target="_blank" rel="noopener noreferrer">開啟前台 ↗</a></div>
+<div id="qa-identity" aria-live="polite">驗證登入狀態中…</div>
+</header>
+<main class="qa-main">
+<p class="eyebrow">J-TOUR / INTEGRATION HEALTH CHECK</p>
+<h1>前台、後台與連結整合測試</h1>
+<p class="qa-intro">此頁會以目前 Cloudflare Access 登入身分執行唯讀檢查，不會修改資料、送審、發布或建立帳號。</p>
+<div class="qa-toolbar"><button id="run-tests" type="button">重新執行全部測試</button><span id="qa-summary" role="status">準備測試…</span></div>
+<section class="qa-overview" aria-label="測試摘要">
+<div><strong id="pass-count">0</strong><span>通過</span></div><div><strong id="fail-count">0</strong><span>失敗</span></div><div><strong id="skip-count">0</strong><span>略過／受限</span></div>
+</section>
+<section class="qa-section"><h2>登入與 API</h2><div id="api-results" class="qa-results" aria-live="polite"></div></section>
+<section class="qa-section"><h2>前台、後台導覽與頁面</h2><div id="page-results" class="qa-results" aria-live="polite"></div></section>
+<section class="qa-section"><h2>內部連結與靜態資源</h2><div id="link-results" class="qa-results" aria-live="polite"></div></section>
+<section class="qa-section"><h2>CMS 資料中的外部連結</h2><div id="external-results" class="qa-results" aria-live="polite"></div></section>
+<p class="qa-footnote">說明：外部網站僅檢查 HTTPS 與 URL 安全格式，不會自動登入第三方網站；瀏覽器跨網域政策或第三方防爬限制可能使可達性無法判定。此頁結果不等於正式環境發布驗收。</p>
+</main>
+</body></html>
