@@ -70,7 +70,7 @@ async function fetchPublicAsset(request, env, ctx) {
   const pathname = resolvePublicAssetPath(new URL(request.url).pathname);
   if (!pathname) return new Response("Bad Request", { status: 400 });
   const assetUrl = new URL(pathname.slice(1).split("/").map(encodeURIComponent).join("/"), RAW_PUBLIC_BASE);
-  const cacheKey = new Request(new URL(pathname, "https://preview-cache.invalid").href, { method: "GET" });
+  const cacheKey = new Request(new URL(pathname, request.url).href, { method: "GET" });
   let upstream = await caches.default.match(cacheKey);
   if (!upstream) {
     try {
