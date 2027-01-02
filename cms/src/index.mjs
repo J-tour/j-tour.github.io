@@ -26,16 +26,22 @@ async function serveAdminAssets(request, env, ctx) {
   const relativePath = resolvePublicAssetPath(pathname);
   if (!relativePath) return new Response("Not Found", { status: 404 });
   const cacheKey = new Request(new URL(pathname, request.url).href, { method: "GET" });
-  let response = await caches.default.match(cacheKey);
+  const cache = globalThis.caches?.default;
+  let response = cache ? await cache.match(cacheKey) : null;
   if (!response) {
     const upstreamUrl = new URL(relativePath.slice(1).split("/").map(encodeURIComponent).join("/"), RAW_ADMIN_BASE);
-    try {
-      response = await fetch(upstreamUrl, { method: "GET", redirect: "follow" });
-    } catch {
-      response = null;
-    }
-    if ((!response || !response.ok) && env.ASSETS) {
+    if (env.GITHUB_PREVIEW_ASSETS === "true") {
+      try { response = await fetch(upstreamUrl, { method: "GET", redirect: "follow" }); } catch { response = null; }
+      if ((!response || !response.ok) && env.ASSETS) {
+        try { response = await env.ASSETS.fetch(new Request(request.url, { method: "GET" })); } catch { response = null; }
+      }
+    } else if (env.ASSETS) {
       try { response = await env.ASSETS.fetch(new Request(request.url, { method: "GET" })); } catch { response = null; }
+      if (!response || !response.ok) {
+        try { response = await fetch(upstreamUrl, { method: "GET", redirect: "follow" }); } catch { response = null; }
+      }
+    } else {
+      try { response = await fetch(upstreamUrl, { method: "GET", redirect: "follow" }); } catch { response = null; }
     }
     if (!response || !response.ok) return response || new Response("Not Found", { status: 404 });
     const assetHeaders = new Headers(response.headers);
@@ -43,7 +49,7 @@ async function serveAdminAssets(request, env, ctx) {
     assetHeaders.set("cache-control", relativePath.endsWith(".html") ? "private, max-age=30" : "private, max-age=300");
     assetHeaders.set("x-content-source", "github-preview-branch");
     response = new Response(response.body, { status: 200, headers: assetHeaders });
-    ctx.waitUntil(caches.default.put(cacheKey, response.clone()));
+    if (cache && ctx?.waitUntil) ctx.waitUntil(cache.put(cacheKey, response.clone()));
   }
   const headers = new Headers(response.headers);
   headers.set("content-security-policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
